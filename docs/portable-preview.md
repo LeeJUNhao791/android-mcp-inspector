@@ -30,7 +30,7 @@ The Linux commands below describe the equivalent setup, not a Linux acceptance r
 Windows (PowerShell), from the extracted root:
 
 ```powershell
-Set-Location 'C:/PageGuard/pageguard-preview-2026.11.28.1'
+Set-Location 'C:/PageGuard/pageguard-preview-2026.11.29.1'
 $pageguardEnv = Join-Path (Split-Path $PWD -Parent) 'pageguard-venv'
 python -m venv $pageguardEnv
 $pageguardPython = Join-Path $pageguardEnv 'Scripts/python.exe'
@@ -67,16 +67,22 @@ modify your client configuration.
 [mcp_servers.pageguard_preview]
 command = "C:/PageGuard/pageguard-venv/Scripts/python.exe"
 args = ["-B", "android-mcp-inspector/server.py"]
-cwd = "C:/PageGuard/pageguard-preview-2026.11.28.1"
+cwd = "C:/PageGuard/pageguard-preview-2026.11.29.1"
 
 [mcp_servers.pageguard_preview.env]
 ANDROID_SDK_TOOLKIT_ROOT = "android-sdk-toolkit"
 ```
 
 Prior Codex CLI acceptance covered seven synthetic cases in each of the preview
-and installed configurations, with complete CLI report parity. Existing desktop
-chat tool discovery and invocation have not been accepted; CLI and official SDK
-results do not establish desktop integration.
+and installed configurations, with complete CLI report parity. On 2026-11-29,
+the existing desktop chat made four actual Android/UTS project calls: default
+and arm64-required checks for each. Complete JSON and exit codes matched the
+same-round CLI; 106 selected input/runtime hashes were unchanged. This result
+applies to the installed `2026.11.28.1` source snapshot: Inspector
+`007ac7512db3da4599725ccc6c3d4b38e3389869`, Toolkit
+`a17b3a730ffa9090d741d8edd938afeb026d0774`. It does not mean the candidate
+documentation commits are installed. The local candidate is a separate source
+ZIP; no existing installation or global configuration needs to be replaced.
 
 The Toolkit setting is a trusted, executable source path relative to the server
 process's working directory; it is never a project input. Do not copy a Toolkit
@@ -148,13 +154,21 @@ its nested `demo/` as `project_root`; scanning the repository root can return
 with project-relative `source_files`; no recursive source search is performed.
 
 A read-only trial on 2026-11-28 checked existing Android and uni-app UTS project
-AARs. Both returned `pass` with `elf64_count: 0`, so neither established native
+AARs. Both contain no `.so` and returned `pass` with `elf64_count: 0`, so neither established native
 16 KB compatibility. Requiring `arm64-v8a` returned `fail` for the missing ABI.
 Use `expected_abis` only when every AAR must contain that ABI; a Java-only AAR
 can otherwise pass without any 64-bit ELF evaluation. The six trial responses
 matched the complete direct CLI reports through the official MCP SDK over
 stdio, with input hashes unchanged. This is separate from Codex desktop
-acceptance, final APK packaging and device/runtime validation.
+acceptance, final APK packaging and device/runtime validation. The UTS AAR is
+a project-owned simulated scanner, not evidence of real scanning hardware or
+native compatibility.
+
+The paired public source baseline is Inspector `361ccd0` and Toolkit `b86fe6b`.
+The local documentation commits and exact candidate sources are recorded in each
+ZIP's `bundle-manifest.json`. The `2026.11.29.1` directory here is a local candidate
+example, not a published download. Proposed Inspector `v0.2.0-preview.1` and a
+future Toolkit version have not been tagged by this work.
 
 ## Build another source preview
 
@@ -162,7 +176,7 @@ Maintainers need Git and two clean, committed checkouts; users of the ZIP do
 not need Git. Run from Inspector with an inspected Toolkit checkout:
 
 ```sh
-python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 2026.11.28.1 --output-dir ../pageguard-package
+python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 2026.11.29.1 --output-dir ../pageguard-package
 ```
 
 This standard-library builder packages committed tracked files using

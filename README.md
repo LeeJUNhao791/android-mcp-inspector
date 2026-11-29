@@ -151,7 +151,7 @@ When attribution is available, the report preserves `single_candidate`, `multipl
 
 `inspect_android_project_16kb` delegates to an **external, trusted Toolkit checkout**.
 The baseline AAR scanner shipped in Toolkit v0.12.0; its published archive does
-not contain the new `--source-file` advisory flag. Use [Toolkit commit `8bde890`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/8bde8902cbcb38454bcc77529aec40d5bfbd3347)
+not contain the new `--source-file` advisory flag. Use [Toolkit commit `b86fe6b`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/b86fe6b331f880a3bfdea6c40549a3e80b18e92e)
 for the tested source advisory contract. This revision is a source prototype,
 not a released registry package. Keep its sibling Skills present. Configure the
 server process with the absolute checkout root, for example in your client's

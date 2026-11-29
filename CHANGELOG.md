@@ -4,7 +4,10 @@ Dates are GitHub Release publication dates in UTC.
 
 ## Unreleased
 
-- Add a paired PageGuard source-preview ZIP builder, exact MCP runtime dependency pins, bilingual portable setup and synthetic project examples. The preview preserves the existing scanner and MCP contracts; no device acceptance is implied.
+- Add the read-only `inspect_android_project_16kb` MCP tool with complete Toolkit CLI report/exit-code parity, optional ABI requirements and explicitly selected C/C++ source advisories. No build, download, patch or input edit is performed. [#9](https://github.com/LeeJUNhao791/android-mcp-inspector/pull/9)
+- Add a paired PageGuard source-preview ZIP builder, exact MCP 2.3.0 runtime dependency pins, bilingual portable setup and synthetic project examples. The preview preserves the existing scanner and MCP contracts; no device acceptance is implied. [#10](https://github.com/LeeJUNhao791/android-mcp-inspector/pull/10)
+- Add the 15-second Windows CLI/official Python MCP SDK GIF and document existing-project read-only trials. The GIF uses synthetic inputs; real-project AARs have `elf64_count: 0`, so their pass is not native 16 KB compatibility proof. [#11](https://github.com/LeeJUNhao791/android-mcp-inspector/pull/11)
+- Align the paired Toolkit source reference and portable candidate instructions; record four actual desktop project calls on the previously installed snapshot separately from candidate-source verification.
 
 - Show actual output from an official Python MCP client inspecting a real MediaPipe debug APK, with reproduction details. The output covers static alignment checks, not device behavior.
 - Add contribution guidance and a pull request template distinguishing CLI, MCP, and device evidence. [#7](https://github.com/LeeJUNhao791/android-mcp-inspector/pull/7)
