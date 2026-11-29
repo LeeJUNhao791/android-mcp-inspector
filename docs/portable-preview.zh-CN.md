@@ -27,7 +27,7 @@ Toolkit 内的同级 Skills。两个仓库的 MIT `LICENSE`、Inspector 已有�
 Windows PowerShell，在解压后的根目录运行：
 
 ```powershell
-Set-Location 'C:/PageGuard/pageguard-preview-2026.11.28.1'
+Set-Location 'C:/PageGuard/pageguard-preview-2026.11.29.1'
 $pageguardEnv = Join-Path (Split-Path $PWD -Parent) 'pageguard-venv'
 python -m venv $pageguardEnv
 $pageguardPython = Join-Path $pageguardEnv 'Scripts/python.exe'
@@ -61,15 +61,19 @@ ANDROID_SDK_TOOLKIT_ROOT=android-sdk-toolkit ../pageguard-venv/bin/python -B and
 [mcp_servers.pageguard_preview]
 command = "C:/PageGuard/pageguard-venv/Scripts/python.exe"
 args = ["-B", "android-mcp-inspector/server.py"]
-cwd = "C:/PageGuard/pageguard-preview-2026.11.28.1"
+cwd = "C:/PageGuard/pageguard-preview-2026.11.29.1"
 
 [mcp_servers.pageguard_preview.env]
 ANDROID_SDK_TOOLKIT_ROOT = "android-sdk-toolkit"
 ```
 
 此前 Codex CLI 已分别验证预览配置和已安装配置的七组合成场景，完整报告均与
-直接 CLI 一致。现有桌面聊天的工具发现和调用尚未验收；CLI 与官方 SDK 结果
-不代表桌面接入已经通过。
+直接 CLI 一致。2026-11-29，现有桌面聊天实际完成 Android/UTS 各一次默认检查
+和一次要求 arm64 的检查：四次完整 JSON 与退出码均和当轮 CLI 一致，106 个
+选定输入/运行文件摘要未变化。该结果对应已安装的 `2026.11.28.1` 源码快照：
+Inspector `007ac7512db3da4599725ccc6c3d4b38e3389869`、Toolkit
+`a17b3a730ffa9090d741d8edd938afeb026d0774`，不表示已安装本轮候选文档提交。
+本地候选是独立源码包；无需替换已有安装或修改全局配置。
 
 Toolkit 配置是相对服务进程工作目录解析的、受信任的可执行源码路径，不是项目
 输入。不要采用待检查项目提供的不可信 Toolkit 路径。若客户端不支持 `cwd`，
@@ -134,12 +138,17 @@ Pop-Location
 项目相对路径 `source_files` 明确指定，不会递归搜索源码。
 
 2026-11-28 的只读试用检查了已有 Android 和 uni-app UTS 项目中的 AAR。
-两者均返回 `pass`，但 `elf64_count: 0`，因此没有证明原生库的 16 KB 兼容性；
+两者均不含 `.so`，返回 `pass`，但 `elf64_count: 0`，因此没有证明原生库的 16 KB 兼容性；
 要求 `arm64-v8a` 后，两者均因缺少 ABI 返回 `fail`。仅在每个 AAR 都必须包含
 指定 ABI 时使用 `expected_abis`；纯 Java AAR 可以通过归档检查而没有任何
 64 位 ELF 验证。六次试用通过官方 MCP SDK stdio 返回的完整报告均与直接
 CLI 一致，输入摘要未变化。这与 Codex 桌面验收、最终 APK 打包及设备运行
-验证分别记录。
+验证分别记录。该 UTS AAR 是项目自有的模拟扫描器，不是实际扫码硬件或原生兼容性的证据。
+
+配套的公共源码基线为 Inspector `361ccd0` 和 Toolkit `b86fe6b`；
+本轮本地文档提交和精确来源以各候选 ZIP 的 `bundle-manifest.json` 为准。
+这里的 `2026.11.29.1` 目录是本地候选示例，不是已发布下载入口；
+拟议 Inspector `v0.2.0-preview.1` 和 Toolkit 后续版本均未据此创建标签。
 
 ## 重新制作源码预览包
 
@@ -147,7 +156,7 @@ CLI 一致，输入摘要未变化。这与 Codex 桌面验收、最终 APK 打�
 根目录运行，并传入已检查的 Toolkit 源码目录：
 
 ```sh
-python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 2026.11.28.1 --output-dir ../pageguard-package
+python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 2026.11.29.1 --output-dir ../pageguard-package
 ```
 
 打包脚本只使用标准库，通过 `git -c core.autocrlf=false archive` 读取已提交、

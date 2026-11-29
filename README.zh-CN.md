@@ -163,7 +163,7 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 
 新增 `inspect_android_project_16kb`，复用外部可信 Toolkit 检出目录，不复制整套工具。
 基础 AAR 巡检已在 v0.12.0 发布，但该归档不包含新增 `--source-file` 提示参数。
-已验证的源码版本为 [Toolkit `8bde890`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/8bde8902cbcb38454bcc77529aec40d5bfbd3347)，
+已验证的源码版本为 [Toolkit `b86fe6b`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/b86fe6b331f880a3bfdea6c40549a3e80b18e92e)，
 尚未作为本功能发版。请保持兄弟 Skill 完整，在 MCP 服务配置中添加：
 
 ```json
