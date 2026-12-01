@@ -164,11 +164,13 @@ acceptance, final APK packaging and device/runtime validation. The UTS AAR is
 a project-owned simulated scanner, not evidence of real scanning hardware or
 native compatibility.
 
-The paired public source baseline is Inspector `361ccd0` and Toolkit `b86fe6b`.
-The local documentation commits and exact candidate sources are recorded in each
-ZIP's `bundle-manifest.json`. The `2026.11.29.1` directory here is a local candidate
-example, not a published download. Proposed Inspector `v0.2.0-preview.1` and a
-future Toolkit version have not been tagged by this work.
+The historical preview baseline is Inspector `361ccd0` and Toolkit `b86fe6b`.
+Inspector [v0.2.0-preview.1](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/tag/v0.2.0-preview.1)
+is now published; its existing ZIP and manifest remain unchanged. The `2026.11.29.1`
+directory above remains a local candidate example. Each ZIP's `bundle-manifest.json`
+records its exact source revisions. Current v0.2.0 candidate CI pairs Inspector
+with Toolkit `2ae2b68292873cd88ded86679152c202e060dee9`, including the separately
+invoked CMake patch generator. The read-only MCP tool does not invoke that generator.
 
 ## Build another source preview
 

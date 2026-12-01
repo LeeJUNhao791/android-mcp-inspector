@@ -145,10 +145,12 @@ Pop-Location
 CLI 一致，输入摘要未变化。这与 Codex 桌面验收、最终 APK 打包及设备运行
 验证分别记录。该 UTS AAR 是项目自有的模拟扫描器，不是实际扫码硬件或原生兼容性的证据。
 
-配套的公共源码基线为 Inspector `361ccd0` 和 Toolkit `b86fe6b`；
-本轮本地文档提交和精确来源以各候选 ZIP 的 `bundle-manifest.json` 为准。
-这里的 `2026.11.29.1` 目录是本地候选示例，不是已发布下载入口；
-拟议 Inspector `v0.2.0-preview.1` 和 Toolkit 后续版本均未据此创建标签。
+历史预览基线为 Inspector `361ccd0` 和 Toolkit `b86fe6b`。
+Inspector [v0.2.0-preview.1](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/tag/v0.2.0-preview.1)
+现已发布，已有 ZIP 和清单保持不变。上面的 `2026.11.29.1` 目录仍是本地候选示例，
+每份 ZIP 的精确源码版本以其 `bundle-manifest.json` 为准。当前 v0.2.0 候选 CI
+配套 Toolkit `2ae2b68292873cd88ded86679152c202e060dee9`，包含需要单独调用的
+CMake 补丁生成器；只读 MCP 工具不会调用该生成器。
 
 ## 重新制作源码预览包
 

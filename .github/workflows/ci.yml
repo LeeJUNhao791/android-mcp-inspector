@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: LeeJUNhao791/android-sdk-toolkit
-          ref: b86fe6b331f880a3bfdea6c40549a3e80b18e92e
+          ref: 2ae2b68292873cd88ded86679152c202e060dee9
           path: .toolkit
           persist-credentials: false
       - name: Install dependencies
