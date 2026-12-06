@@ -225,3 +225,11 @@ The bundled checker and its CLI tests come from [Android SDK Toolkit v0.8.0](htt
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md) for bug report details, development checks and pull request guidance.
+
+## Plan remediation with explicit evidence
+
+[PageGuard planner](docs/pageguard-planner.md): the additive read-only tool
+`plan_android_16kb_remediation` matches APK/AAB libraries against supplied AAR
+and source evidence and returns review-only CMake patch text. It requires the
+compatible Toolkit checkout and never edits the selected project. Static results
+do not establish device compatibility.
