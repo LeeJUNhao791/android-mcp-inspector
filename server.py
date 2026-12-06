@@ -1,7 +1,9 @@
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,13 @@ mcp = MCPServer("android-mcp-inspector")
 class InspectionResult:
     exit_code: int
     report: dict[str, Any]
+
+
+@dataclass
+class RemediationResult:
+    exit_code: int
+    report: dict[str, Any]
+    patch_previews: list[dict[str, str]]
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
@@ -82,6 +91,68 @@ def inspect_android_project_16kb(
             or (source_files and "source_advisories" not in report)):
         raise ToolError("Incompatible Toolkit project report; check ANDROID_SDK_TOOLKIT_ROOT revision.")
     return InspectionResult(exit_code=completed.returncode, report=report)
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+def plan_android_16kb_remediation(
+    artifact_path: str, aars: list[str] | None = None,
+    aar_manifest: str | None = None, source_map: str | None = None,
+) -> RemediationResult:
+    """Plan APK/AAB native-library remediation using an explicitly configured Toolkit.
+
+    Inputs stay unchanged. Optional AAR/dependency/source evidence supports bounded
+    attribution, not source authenticity. Reports are generated in a private temporary
+    directory and patch text is returned for review, never applied. AAB inspection
+    does not establish final APK packaging or device compatibility.
+    """
+    if not TOOLKIT_ROOT:
+        raise ToolError("Configure ANDROID_SDK_TOOLKIT_ROOT with the compatible Toolkit checkout.")
+    checker = Path(TOOLKIT_ROOT).resolve() / "skills/apk-page-size-check/scripts/pageguard.py"
+    if not checker.is_file():
+        raise ToolError("ANDROID_SDK_TOOLKIT_ROOT does not contain the PageGuard planner.")
+    if len(aars or []) > 100:
+        raise ToolError("At most 100 candidate AAR paths are allowed.")
+    options = [f"--aar={path}" for path in aars or []]
+    if aar_manifest is not None:
+        options.append(f"--aar-manifest={aar_manifest}")
+    if source_map is not None:
+        options.append(f"--source-map={source_map}")
+    with tempfile.TemporaryDirectory(prefix="pageguard plan ") as temporary:
+        output = Path(temporary) / "report"
+        try:
+            completed = subprocess.run(
+                [sys.executable, "-I", "-B", str(checker), *options,
+                 f"--output-dir={output}", "--", artifact_path],
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=120,
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise ToolError("Toolkit PageGuard planner could not finish; check setup or reduce inputs.") from error
+        try:
+            report = json.loads(completed.stdout)
+        except (ValueError, UnicodeError) as error:
+            raise ToolError("Toolkit PageGuard planner returned no valid JSON; check setup and arguments.") from error
+        if (not isinstance(report, dict) or report.get("schema_version") != 1
+                or report.get("tool") != "pageguard"
+                or {"pass": 0, "fail": 1, "invalid": 2, "not_applicable": 3}.get(report.get("status")) != completed.returncode):
+            raise ToolError("Incompatible Toolkit PageGuard report; check ANDROID_SDK_TOOLKIT_ROOT revision.")
+        patches = report.get("patches", [])
+        if not isinstance(patches, list) or len(patches) > 100:
+            raise ToolError("Incompatible Toolkit PageGuard patch list.")
+        previews = []
+        for patch in patches:
+            if not isinstance(patch, dict) or patch.get("status") != "patch_generated":
+                raise ToolError("Incompatible Toolkit PageGuard patch entry.")
+            name = patch.get("path")
+            if not isinstance(name, str) or not re.fullmatch(r"cmake-[0-9]{3}\.patch", name):
+                raise ToolError("Incompatible Toolkit PageGuard patch filename.")
+            path = output / name
+            try:
+                if path.is_symlink() or not path.is_file() or path.stat().st_size > 256 * 1024:
+                    raise ToolError("Toolkit PageGuard patch is missing or exceeds the preview limit.")
+                previews.append({"path": name, "diff": path.read_text(encoding="utf-8")})
+            except (OSError, UnicodeError) as error:
+                raise ToolError("Toolkit PageGuard patch could not be read.") from error
+        return RemediationResult(exit_code=completed.returncode, report=report, patch_previews=previews)
 
 
 if __name__ == "__main__":

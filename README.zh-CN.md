@@ -199,3 +199,9 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 原始字符串和程序语义可能漏报或误判。不生成或应用补丁，不修复闭源 AAR；应基于摘要
 要求供应商整改。工具不构建、不下载、不修改输入、不写输出文件；最终 APK 打包及设备/JNI
 运行另行验证。官方 stdio 测试使用明确标注的合成夹具，并对比完整 CLI 报告与输入摘要。
+
+## 根据显式证据生成修复建议
+
+[PageGuard 修复建议](docs/pageguard-planner.zh-CN.md)：新增只读工具
+`plan_android_16kb_remediation` 对照 APK/AAB 与提供的 AAR、源码证据，返回
+供审阅的 CMake 补丁文本。需要兼容 Toolkit，不改选中工程，静态结果不证明真机兼容性。

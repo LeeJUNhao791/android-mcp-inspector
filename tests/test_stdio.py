@@ -52,7 +52,7 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((ROOT / "server.py").is_file(), "MCP server entry point is missing")
         async with self.client() as client:
             tools = (await client.list_tools()).tools
-            self.assertEqual([tool.name for tool in tools], ["inspect_apk_16kb", "inspect_android_project_16kb"])
+            self.assertEqual([tool.name for tool in tools], ["inspect_apk_16kb", "inspect_android_project_16kb", "plan_android_16kb_remediation"])
             self.assertEqual(set(tools[1].input_schema["properties"]),
                              {"project_root", "expected_abis", "source_files"})
             self.assertEqual(tools[1].input_schema["required"], ["project_root"])

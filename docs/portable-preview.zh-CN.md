@@ -13,6 +13,19 @@ SHA-256；ZIP 旁的 `SHA256SUMS` 记录整个压缩包的 SHA-256。请保留�
 Toolkit 内的同级 Skills。两个仓库的 MIT `LICENSE`、Inspector 已有的 APK
 检查器副本及 README 中的来源说明均保留。
 
+## 2026 年 12 月规划工具候选包
+
+`2026.12.06.1` 源码候选包在既有检查工具之外加入
+`plan_android_16kb_remediation`，通过配套 Toolkit 返回完整 APK/AAB 报告和
+仅供审阅的 CMake 补丁文本。输入、输出与证据边界见
+[规划工具说明](https://github.com/LeeJUNhao791/android-mcp-inspector/blob/main/docs/pageguard-planner.zh-CN.md)。
+下文的准备方法仍适用；请将带日期的示例目录换成实际解压根目录。
+每个包的清单记录其精确源码提交。
+
+新工具已通过官方 Python MCP SDK 与直接 CLI 的完整报告对照，覆盖本轮编译的
+JNI 字节及固定版本公共 AAR。使用的 APK/AAB 载体是合成检查封装，不是可安装应用。
+下文历史 Codex 和桌面验收针对旧工具及旧快照，不能代表新规划工具的设备或桌面验收。
+
 ## 解压与准备
 
 先将 ZIP 哈希与单独提供的 `SHA256SUMS` 核对。PowerShell 可用
