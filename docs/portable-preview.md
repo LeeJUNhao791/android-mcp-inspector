@@ -14,6 +14,21 @@ Keep the directories together: the Toolkit's sibling Skills are required.
 Each repository retains its MIT `LICENSE`; Inspector's existing vendored APK
 checker and attribution in its README are retained.
 
+## December 2026 planner candidate
+
+The `2026.12.06.1` source candidate adds `plan_android_16kb_remediation` alongside
+the existing inspection tools. It returns complete PageGuard APK/AAB reports
+and review-only CMake patch text from the paired Toolkit. See the
+[planner input, output and evidence limits](https://github.com/LeeJUNhao791/android-mcp-inspector/blob/main/docs/pageguard-planner.md).
+The setup below still applies; replace dated example directory names with the
+actual extracted root. Each bundle's manifest identifies its exact source commits.
+
+The new planner was checked through the official Python MCP SDK against direct
+CLI reports, including fresh locally built JNI bytes and fixed public AARs.
+The APK/AAB carriers in that check were synthetic inspection envelopes, not
+installable apps. Historical Codex and desktop results below cover earlier
+tools and snapshots; they do not establish planner device or desktop acceptance.
+
 ## Extract and set up
 
 Verify the ZIP hash against the independently supplied `SHA256SUMS` before
