@@ -8,6 +8,14 @@
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
+## Start with a controlled real Gradle workflow
+
+[Five-minute source guide](docs/five-minute-guide.md) · [First-use feedback](docs/feedback-template.md)
+
+![Edited transcript rendering: controlled Gradle APK/AAB build, review-only patch, copy rebuild and static rescan](docs/assets/gradle-demo.gif)
+
+A controlled public-source Gradle case deliberately adds a 4 KB linker override to validate the repair loop; WebRTC 150 is already healthy. The APK/AAB are actual Gradle outputs. This 15-second edited transcript rendering is not a live recording; cached builds took 82.59 s / 44.20 s. [Source pins, reproduction and limits](docs/five-minute-guide.md#what-the-actual-run-established).
+
 ## PageGuard: 15-second project demo
 
 ![Actual Windows capture: direct CLI and official Python MCP SDK inspect the same synthetic AAR and C++ fixture](docs/assets/pageguard-demo.gif)

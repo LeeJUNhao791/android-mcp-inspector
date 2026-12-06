@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "recordedOn": "2026-12-06",
+  "media": {
+    "path": "gradle-demo.gif",
+    "sha256": "940c895f18b4ca3cad7fb5aa580e14b254b6140a4b6e6460edf7722c1f56625d",
+    "bytes": 210371,
+    "width": 1280,
+    "height": 720,
+    "frames": 5,
+    "durationSeconds": 15,
+    "capture": "Edited transcript rendering from real accepted events; not live screen capture",
+    "normalizedEventDisplay": "Displayed tool labels are condensed event excerpts, not shell commands"
+  },
+  "runtimeSourceRevisions": {
+    "android-sdk-toolkit": "e9a2160549118ca0dce0cfd437ba297e45db6911",
+    "android-mcp-inspector": "488e19aab4583728b8b6b48b5913b523f0aa9b60",
+    "android-delivery-workflows": "9d22eb6f8911b0f0fdc627086c5de40c3e63c0dd"
+  },
+  "documentationHelperCommit": "875aacea2139015eadfba9ce68a030f95ab114d2",
+  "faultIntroduced": {
+    "introduced_for_acceptance": true,
+    "location": "app/src/main/cpp/CMakeLists.txt",
+    "change": "explicit target_link_options(hello-jni PRIVATE \"-Wl,-z,max-page-size=4096\")",
+    "reason": "controlled fault injection to verify the preview/apply/rebuild/rescan loop in a real Gradle app",
+    "public_source_context": "pinned public Android hello-jni C/Java sources; the faulty CMake harness was added locally for this acceptance, not an untouched public application defect",
+    "dependency_context": "WebRTC150.7871.01 was healthy in this case; its native ELF passed and it was not the repaired library"
+  },
+  "toolchain": {
+    "gradle": "8.13",
+    "agp": "8.13.1",
+    "kotlin": "2.2.10",
+    "ndk": "28.2.13676358",
+    "cmake": "3.22.1",
+    "abi": "arm64-v8a",
+    "compile_sdk": 35
+  },
+  "publicSource": {
+    "repo": "https://github.com/android/ndk-samples",
+    "commit": "485f2b9d19fddee10d67010a8f89a9c66d8e2734",
+    "filesSha256": {
+      "hello-jni.c": "41698334e49240c9aba1f4cf84834e946a609430c5f74fee98a1507e510ad043",
+      "HelloJni.java": "eb79c5d3d5e21479ff1ed9e641cfe8bdbdbb06ca758381df2654d7f5fbe3cfd8",
+      "LICENSE": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2"
+    },
+    "license": "Apache-2.0"
+  },
+  "workflowSource": {
+    "repo": "https://github.com/LeeJUNhao791/android-delivery-workflows",
+    "commit": "9d22eb6f8911b0f0fdc627086c5de40c3e63c0dd",
+    "directory": "examples/android-app",
+    "license": "MIT"
+  },
+  "mavenInput": {
+    "coordinate": "io.github.webrtc-sdk:android:150.7871.01",
+    "url": "https://repo.maven.apache.org/maven2/io/github/webrtc-sdk/android/150.7871.01/android-150.7871.01.aar",
+    "sha256": "0a1627b1a48c2bc17d9a40d62fc47bd45166f44a311e95917f147c402de379b0",
+    "healthyInThisCase": true
+  },
+  "actualGradleArtifacts": {
+    "before.apk": {
+      "sha256": "66bb188a197c658c5d2f33be8cc43ddc34ff0aed1be0f4862265ad67f461b585",
+      "size_bytes": 13425192
+    },
+    "before.aab": {
+      "sha256": "375ca5fe5835b3a6611c20edaf1122d6c17ecfffed89a71b502fb3d3943e59f4",
+      "size_bytes": 6920428
+    },
+    "after.apk": {
+      "sha256": "51f46280dd039eef2ab8ce0a0bdcbb6381cba122a6ee3c257fda6588d099c8d2",
+      "size_bytes": 13425195
+    },
+    "after.aab": {
+      "sha256": "0a26541a38588bb9ad2beeff68c72dc9796d15c0d29bc756fb76905e44002a77",
+      "size_bytes": 6920426
+    }
+  },
+  "cmakeSha256": {
+    "before": "c0c814e79ed77df682f7189ee607e8ab3c6b14ac162234347412d356dae03c06",
+    "expectedAfter": "a8566f4e76359826ee2e5d0fda0f783e041c25872add204e061c02ebfcd6f320"
+  },
+  "nativeSha256": {
+    "before": {
+      "prestrip": "2aaf4358dfb5a6d11bf8f11ffc100cfe32001c7e02ad734425fecd99ae2a1288",
+      "stripped": "09516dcf3bbe34b73c547b89da33aa7ac60f9584c6a84db42808e1d95fc5b223"
+    },
+    "after": {
+      "prestrip": "b5eb93d7b368a3fb272de39f68741d31c375805ff861bc72eee07da9c913f581",
+      "stripped": "84fab930795950bb8f94bbfc23e60edcc58af7cef16ddb28fe7c442322e5f329"
+    }
+  },
+  "observedResults": {
+    "beforeApkAab": "fail/exit1; one patch",
+    "afterApkAab": "pass/exit0; no patches",
+    "fullCliMcpReportsAndPatchPreviewsEqual": 4,
+    "normalStripping": true,
+    "prestripCountercase": "needs_evidence/no patch",
+    "bundletoolUniversalApk": "static pass/debug signing"
+  },
+  "actualCachedBuildWallSeconds": {
+    "before": 82.59,
+    "after": 44.2
+  },
+  "reproduction": "../examples/README.md",
+  "transcript": "gradle-transcript.txt",
+  "publishedFileHashes": {
+    "gradle-transcript.txt": "62565fc8a537668787259d44e4bebd58014a4f5d3b6d4cc0588c479668e8754a"
+  },
+  "sourceAcceptanceRecordSha256": "81848dffae4762560cbd0f1689a7af8a30e7c4186c1ccbec12c3f64b2c4408e3",
+  "rendererSha256": "f81d0d5ccfd07475898c164d38ceda2a4b5f2732d952db2d15e14d8d5ad42603",
+  "limits": {
+    "abi": "arm64-v8a only",
+    "source_mapping": "declared_local_build using matching actual Gradle stripped outputs; compiler provenance and ownership unauthenticated",
+    "cmake": "deliberately narrow supported four-command harness, not arbitrary project support",
+    "artifact_reproducibility": "fresh build and hashes recorded; timestamps, signatures, and absolute debug paths mean independent build file hashes need not match",
+    "device_installation": false,
+    "runtime_16kb_verified": false,
+    "relro_acceptance_verified": false,
+    "store_acceptance_verified": false,
+    "remote_writes": false,
+    "production_signing": false,
+    "presentation": "Edited transcript rendering, not live screen capture or a 15-second runtime",
+    "hashes": "Integrity hashes do not authenticate provenance; independent build artifacts may differ."
+  }
+}

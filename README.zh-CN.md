@@ -13,6 +13,14 @@
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 
+## 从受控真实 Gradle 流程开始
+
+[五分钟源码上手](docs/five-minute-guide.zh-CN.md) · [首次使用反馈](docs/feedback-template.md)
+
+![剪辑转录渲染：受控 Gradle APK/AAB 构建、补丁审阅、副本重建与静态复扫](docs/assets/gradle-demo.gif)
+
+使用公开源码组装受控 Gradle 样例，刻意加入 4 KB linker override 验证修复闭环；WebRTC 150 本来合规。APK/AAB 由 Gradle 实际生成。15 秒是剪辑转录动画长度，不是现场录屏；缓存构建用时 82.59 秒 / 44.20 秒。[固定源码、复现方法与边界](docs/five-minute-guide.zh-CN.md#本次真实运行证明了什么)。
+
 ## PageGuard：15 秒项目检查演示
 
 ![Windows 实际录屏：CLI 与官方 Python MCP SDK 检查同一组合成 AAR 和 C++ 样例](docs/assets/pageguard-demo.gif)

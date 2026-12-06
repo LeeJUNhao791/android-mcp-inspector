@@ -1,0 +1,42 @@
+EDITED TERMINAL TRANSCRIPT — commands and excerpts from real retained runs.
+Controlled public-source case: 4KB CMake override intentionally introduced for repair acceptance; not an untouched public-app defect. WebRTC150.7871.01 is healthy.
+Not a real-time latency demo. Before build 82.59 s; after build 44.20 s.
+Paths below are placeholders. Full original logs remain in the private evidence folder.
+
+> gradlew.bat --offline --no-daemon --stacktrace --console=plain clean :app:assembleDebug :app:bundleDebug :app:exportDebugAarManifest
+BUILD SUCCESSFUL in 1m 20s
+53 actionable tasks: 51 executed, 2 up-to-date
+EXIT=0
+
+> python pageguard.py before.apk --aar-manifest before-resolved-aars.json --source-map before-apk-source-map.json --output-dir before-apk-scan
+status: fail (exit 1)
+libhello-jni.so: ELF fail; ZIP pass; rebuild_owned_source
+libjingle_peerconnection_so.so: direct_sha256 single_candidate; source_kind maven
+patches: cmake-001.patch
+
+> git -c core.autocrlf=false -C <project-copy> apply --check <before-apk-scan/cmake-001.patch>
+> git -c core.autocrlf=false -C <project-copy> apply <before-apk-scan/cmake-001.patch>
+CMake SHA-256 matches expected_after_sha256:
+a8566f4e76359826ee2e5d0fda0f783e041c25872add204e061c02ebfcd6f320
+
+> gradlew.bat --offline --no-daemon --stacktrace --console=plain clean :app:assembleDebug :app:bundleDebug :app:exportDebugAarManifest
+BUILD SUCCESSFUL in 43s
+53 actionable tasks: 51 executed, 2 up-to-date
+EXIT=0
+
+> python pageguard.py after.apk --aar-manifest after-resolved-aars.json --source-map after-apk-source-map.json --output-dir after-apk-scan
+status: pass (exit 0); patches: []
+> python pageguard.py after.aab --aar-manifest after-resolved-aars.json --source-map after-aab-source-map.json --output-dir after-aab-scan
+status: pass (exit 0); patches: []
+
+> official MCP SDK 2.3.0 ClientSession -> canonical Inspector -> same Toolkit
+before.apk, before.aab, after.apk, after.aab:
+complete report JSON equal CLI; complete patch previews equal CLI; inputs unchanged
+
+> bundletool 1.18.1 validate + build-apks --mode=universal (standard Android debug signing)
+validate exit 0; build-apks exit 0; generated universal APK static pass
+Both native ZIP data offsets are divisible by 16384.
+
+Normal symbol stripping remained enabled. Prestrip mapping countercase: needs_evidence, no patch.
+This narrow declared-source/CMake case does not establish arbitrary-project support.
+No installation, device runtime, RELRO acceptance, store acceptance, or performance guarantee.
