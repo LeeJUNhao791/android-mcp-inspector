@@ -15,7 +15,7 @@ from mcp.types import ToolAnnotations
 
 CHECKER = Path(__file__).resolve().parent / "vendor/apk-page-size-check/scripts/check_apk.py"
 TOOLKIT_ROOT = os.environ.get("ANDROID_SDK_TOOLKIT_ROOT")
-mcp = MCPServer("android-mcp-inspector")
+mcp = MCPServer("android-mcp-inspector", version="0.3.0")
 
 
 @dataclass
