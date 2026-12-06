@@ -15,7 +15,7 @@ Toolkit 内的同级 Skills。两个仓库的 MIT `LICENSE`、Inspector 已有�
 
 ## 2026 年 12 月规划工具候选包
 
-`2026.12.06.1` 源码候选包在既有检查工具之外加入
+v0.3.0 源码候选包在既有检查工具之外加入
 `plan_android_16kb_remediation`，通过配套 Toolkit 返回完整 APK/AAB 报告和
 仅供审阅的 CMake 补丁文本。输入、输出与证据边界见
 [规划工具说明](https://github.com/LeeJUNhao791/android-mcp-inspector/blob/main/docs/pageguard-planner.zh-CN.md)。
@@ -161,9 +161,9 @@ CLI 一致，输入摘要未变化。这与 Codex 桌面验收、最终 APK 打�
 历史预览基线为 Inspector `361ccd0` 和 Toolkit `b86fe6b`。
 Inspector [v0.2.0-preview.1](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/tag/v0.2.0-preview.1)
 现已发布，已有 ZIP 和清单保持不变。上面的 `2026.11.29.1` 目录仍是本地候选示例，
-每份 ZIP 的精确源码版本以其 `bundle-manifest.json` 为准。当前 v0.2.0 候选 CI
-配套 Toolkit `2ae2b68292873cd88ded86679152c202e060dee9`，包含需要单独调用的
-CMake 补丁生成器；只读 MCP 工具不会调用该生成器。
+每份 ZIP 的精确源码版本以其 `bundle-manifest.json` 为准。当前 v0.3.0 候选版及 CI
+配套 Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`（v0.14.0 源码候选版），
+包含 PageGuard 及只读 CMake 补丁预览。以前带日期的预览包保持不变；两个候选版均尚未正式发布。
 
 ## 重新制作源码预览包
 
@@ -171,7 +171,7 @@ CMake 补丁生成器；只读 MCP 工具不会调用该生成器。
 根目录运行，并传入已检查的 Toolkit 源码目录：
 
 ```sh
-python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 2026.11.29.1 --output-dir ../pageguard-package
+python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 0.3.0 --output-dir ../pageguard-package
 ```
 
 打包脚本只使用标准库，通过 `git -c core.autocrlf=false archive` 读取已提交、

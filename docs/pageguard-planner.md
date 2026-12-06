@@ -2,7 +2,7 @@
 
 [English](pageguard-planner.md) · [简体中文](pageguard-planner.zh-CN.md)
 
-The additive read-only MCP tool `plan_android_16kb_remediation` delegates to the configured trusted Toolkit checkout. Existing inspection tools keep their inputs and output contracts. Use a Toolkit containing `skills/apk-page-size-check/scripts/pageguard.py`; older checkouts return a setup tool error. CI pins an exact compatible revision.
+The additive read-only MCP tool `plan_android_16kb_remediation` delegates to the configured trusted Toolkit checkout. Existing inspection tools keep their inputs and output contracts. The v0.3.0 source candidate and CI pin tested [Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e), containing `skills/apk-page-size-check/scripts/pageguard.py`; older checkouts without the planner return a setup tool error.
 
 Start this server with `ANDROID_SDK_TOOLKIT_ROOT` pointing to that Toolkit, using the existing pinned MCP runtime setup. No new runtime dependencies are introduced. The planner starts no builds, downloads, device commands, or remote issue creation.
 

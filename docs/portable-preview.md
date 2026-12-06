@@ -16,7 +16,7 @@ checker and attribution in its README are retained.
 
 ## December 2026 planner candidate
 
-The `2026.12.06.1` source candidate adds `plan_android_16kb_remediation` alongside
+The v0.3.0 source candidate adds `plan_android_16kb_remediation` alongside
 the existing inspection tools. It returns complete PageGuard APK/AAB reports
 and review-only CMake patch text from the paired Toolkit. See the
 [planner input, output and evidence limits](https://github.com/LeeJUNhao791/android-mcp-inspector/blob/main/docs/pageguard-planner.md).
@@ -183,9 +183,10 @@ The historical preview baseline is Inspector `361ccd0` and Toolkit `b86fe6b`.
 Inspector [v0.2.0-preview.1](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/tag/v0.2.0-preview.1)
 is now published; its existing ZIP and manifest remain unchanged. The `2026.11.29.1`
 directory above remains a local candidate example. Each ZIP's `bundle-manifest.json`
-records its exact source revisions. Current v0.2.0 candidate CI pairs Inspector
-with Toolkit `2ae2b68292873cd88ded86679152c202e060dee9`, including the separately
-invoked CMake patch generator. The read-only MCP tool does not invoke that generator.
+records its exact source revisions. The current v0.3.0 candidate and CI pair Inspector
+with Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e` (v0.14.0 source candidate),
+including PageGuard and its review-only CMake patch previews. Earlier dated preview
+bundles remain unchanged. Neither candidate is a published release.
 
 ## Build another source preview
 
@@ -193,7 +194,7 @@ Maintainers need Git and two clean, committed checkouts; users of the ZIP do
 not need Git. Run from Inspector with an inspected Toolkit checkout:
 
 ```sh
-python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 2026.11.29.1 --output-dir ../pageguard-package
+python -B scripts/build_portable.py --toolkit ../android-sdk-toolkit --version 0.3.0 --output-dir ../pageguard-package
 ```
 
 This standard-library builder packages committed tracked files using

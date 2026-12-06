@@ -8,6 +8,8 @@
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
+Current source candidate: **v0.3.0** (unpublished), paired with [Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e). See [CHANGELOG.md](CHANGELOG.md).
+
 ## Start with a controlled real Gradle workflow
 
 [Five-minute source guide](docs/five-minute-guide.md) · [First-use feedback](docs/feedback-template.md)
@@ -43,7 +45,7 @@ $inspectorEnv = Join-Path $env:TEMP 'android-mcp-inspector-venv'
 python -m venv $inspectorEnv
 $inspectorPython = Join-Path $inspectorEnv 'Scripts/python.exe'
 & $inspectorPython -m pip install -r requirements.txt
-# Project-tool tests also need the pinned Toolkit checkout described below.
+# Project and planner tests also need the pinned Toolkit checkout described below.
 $env:ANDROID_SDK_TOOLKIT_ROOT = 'C:/path/to/android-sdk-toolkit'
 & $inspectorPython -B -m unittest discover -s tests -v
 ```
@@ -53,7 +55,7 @@ Ubuntu
 ```bash
 python3 -m venv ~/.venvs/android-mcp-inspector
 ~/.venvs/android-mcp-inspector/bin/python -m pip install -r requirements.txt
-# Project-tool tests also need the pinned Toolkit checkout described below.
+# Project and planner tests also need the pinned Toolkit checkout described below.
 export ANDROID_SDK_TOOLKIT_ROOT=/path/to/android-sdk-toolkit
 ~/.venvs/android-mcp-inspector/bin/python -B -m unittest discover -s tests -v
 ```
@@ -159,9 +161,9 @@ When attribution is available, the report preserves `single_candidate`, `multipl
 
 `inspect_android_project_16kb` delegates to an **external, trusted Toolkit checkout**.
 The baseline AAR scanner shipped in Toolkit v0.12.0; its published archive does
-not contain the new `--source-file` advisory flag. Use [Toolkit commit `b86fe6b`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/b86fe6b331f880a3bfdea6c40549a3e80b18e92e)
-for the tested source advisory contract. This revision is a source prototype,
-not a released registry package. Keep its sibling Skills present. Configure the
+not contain the `--source-file` advisory flag. Use the tested [Toolkit v0.14.0 source candidate `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e)
+for both source advisories and the PageGuard planner. This candidate is unpublished.
+Keep its sibling Skills present. Configure the
 server process with the absolute checkout root, for example in your client's
 server entry (alongside `command` and `args`):
 

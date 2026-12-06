@@ -11,6 +11,8 @@
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
+当前源码候选版为 **v0.3.0**（尚未发布），配套 [Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e)。变更见 [CHANGELOG.md](CHANGELOG.md)。
+
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 
 ## 从受控真实 Gradle 流程开始
@@ -44,6 +46,8 @@ $inspectorEnv = Join-Path $env:TEMP 'android-mcp-inspector-venv'
 python -m venv $inspectorEnv
 $inspectorPython = Join-Path $inspectorEnv 'Scripts/python.exe'
 & $inspectorPython -m pip install -r requirements.txt
+# 项目和规划工具测试还需下文固定版本的 Toolkit 检出目录。
+$env:ANDROID_SDK_TOOLKIT_ROOT = 'C:/path/to/android-sdk-toolkit'
 & $inspectorPython -B -m unittest discover -s tests -v
 ```
 
@@ -52,6 +56,8 @@ Ubuntu：
 ```bash
 python3 -m venv ~/.venvs/android-mcp-inspector
 ~/.venvs/android-mcp-inspector/bin/python -m pip install -r requirements.txt
+# 项目和规划工具测试还需下文固定版本的 Toolkit 检出目录。
+export ANDROID_SDK_TOOLKIT_ROOT=/path/to/android-sdk-toolkit
 ~/.venvs/android-mcp-inspector/bin/python -B -m unittest discover -s tests -v
 ```
 
@@ -171,8 +177,8 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 
 新增 `inspect_android_project_16kb`，复用外部可信 Toolkit 检出目录，不复制整套工具。
 基础 AAR 巡检已在 v0.12.0 发布，但该归档不包含新增 `--source-file` 提示参数。
-已验证的源码版本为 [Toolkit `b86fe6b`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/b86fe6b331f880a3bfdea6c40549a3e80b18e92e)，
-尚未作为本功能发版。请保持兄弟 Skill 完整，在 MCP 服务配置中添加：
+源码提示和 PageGuard 规划工具使用已验证的 [Toolkit v0.14.0 源码候选版 `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e)，
+该候选版尚未发布。请保持兄弟 Skill 完整，在 MCP 服务配置中添加：
 
 ```json
 "env": { "ANDROID_SDK_TOOLKIT_ROOT": "C:/path/to/android-sdk-toolkit" }

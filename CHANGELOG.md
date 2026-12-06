@@ -2,10 +2,12 @@
 
 Dates are GitHub Release publication dates in UTC.
 
-## Unreleased
+## v0.3.0 - Unreleased
 
 - Add the read-only `plan_android_16kb_remediation` MCP tool. Return the complete Toolkit PageGuard report, scanner exit code and review-only patch text while preserving existing tool contracts. Require an explicitly configured compatible Toolkit; remove temporary outputs after each call.
 - Add bilingual planner setup and evidence limits, plus real MCP stdio regression tests for all four report states, dependency evidence, patch parity and missing or older Toolkit errors. Static APK/AAB checks do not imply installation or device acceptance.
+- Pin CI and current setup guidance to Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`, the tested v0.14.0 source candidate containing PageGuard. Keep earlier released archives and preview manifests unchanged.
+- Report `0.3.0` in MCP initialization metadata instead of an empty server version.
 
 ## [v0.2.0](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/tag/v0.2.0) - 2026-12-01
 
