@@ -44,4 +44,3 @@ with (project/'app/build.gradle').open('a',encoding='utf-8',newline='\n') as f:
 (project/'local.properties').write_text('sdk.dir='+sdk.as_posix()+'\n',encoding='utf-8')
 (project/'gradle.properties').write_text('org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8\norg.gradle.workers.max=2\nkotlin.compiler.execution.strategy=in-process\n',encoding='utf-8')
 print(json.dumps({'project':str(project),'workflow_head':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'public_source_commit':COMMIT,'normal_symbol_stripping':True,'abi':'arm64-v8a'},indent=2))
-
