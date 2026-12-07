@@ -8,7 +8,7 @@
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
-Current source candidate: **v0.3.0** (unpublished), paired with [Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e). See [CHANGELOG.md](CHANGELOG.md).
+Current version: **v0.3.0**, paired with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Start with a controlled real Gradle workflow
 
@@ -161,8 +161,8 @@ When attribution is available, the report preserves `single_candidate`, `multipl
 
 `inspect_android_project_16kb` delegates to an **external, trusted Toolkit checkout**.
 The baseline AAR scanner shipped in Toolkit v0.12.0; its published archive does
-not contain the `--source-file` advisory flag. Use the tested [Toolkit v0.14.0 source candidate `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e)
-for both source advisories and the PageGuard planner. This candidate is unpublished.
+not contain the `--source-file` advisory flag. Use the tested [Toolkit v0.14.0 `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)
+for both source advisories and the PageGuard planner.
 Keep its sibling Skills present. Configure the
 server process with the absolute checkout root, for example in your client's
 server entry (alongside `command` and `args`):
