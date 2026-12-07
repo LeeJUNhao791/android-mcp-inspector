@@ -3,7 +3,7 @@
 [简体中文](https://github.com/LeeJUNhao791/android-mcp-inspector/blob/main/docs/portable-preview.zh-CN.md)
 
 This preview pairs Android MCP Inspector with a compatible Android SDK Toolkit.
-It is a source ZIP, not a release, registry package or self-contained executable.
+It is a source ZIP, not a registry package or self-contained executable.
 Python and the pinned MCP dependencies are installed separately. No Android SDK,
 Gradle build, device, account, API key or model download is required for inspection.
 
@@ -14,9 +14,9 @@ Keep the directories together: the Toolkit's sibling Skills are required.
 Each repository retains its MIT `LICENSE`; Inspector's existing vendored APK
 checker and attribution in its README are retained.
 
-## December 2026 planner candidate
+## December 2026 planner release
 
-The v0.3.0 source candidate adds `plan_android_16kb_remediation` alongside
+The v0.3.0 release adds `plan_android_16kb_remediation` alongside
 the existing inspection tools. It returns complete PageGuard APK/AAB reports
 and review-only CMake patch text from the paired Toolkit. See the
 [planner input, output and evidence limits](https://github.com/LeeJUNhao791/android-mcp-inspector/blob/main/docs/pageguard-planner.md).
@@ -183,10 +183,10 @@ The historical preview baseline is Inspector `361ccd0` and Toolkit `b86fe6b`.
 Inspector [v0.2.0-preview.1](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/tag/v0.2.0-preview.1)
 is now published; its existing ZIP and manifest remain unchanged. The `2026.11.29.1`
 directory above remains a local candidate example. Each ZIP's `bundle-manifest.json`
-records its exact source revisions. The current v0.3.0 candidate and CI pair Inspector
-with Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e` (v0.14.0 source candidate),
+records its exact source revisions. The current v0.3.0 release and CI pair Inspector
+with Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8` (v0.14.0),
 including PageGuard and its review-only CMake patch previews. Earlier dated preview
-bundles remain unchanged. Neither candidate is a published release.
+bundles remain unchanged.
 
 ## Build another source preview
 

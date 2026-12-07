@@ -2,7 +2,7 @@
 
 [English](pageguard-planner.md) · [简体中文](pageguard-planner.zh-CN.md)
 
-新增只读 MCP 工具 `plan_android_16kb_remediation`，调用显式配置的可信 Toolkit。原有检查工具的输入和返回契约保持兼容。v0.3.0 源码候选版及 CI 固定已验证的 [Toolkit `e8db80be81c7329c2228928a4d52c0df6da9a51e`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/e8db80be81c7329c2228928a4d52c0df6da9a51e)，其中包含 `skills/apk-page-size-check/scripts/pageguard.py`；缺少规划工具的旧版本返回配置错误。
+新增只读 MCP 工具 `plan_android_16kb_remediation`，调用显式配置的可信 Toolkit。原有检查工具的输入和返回契约保持兼容。v0.3.0 及 CI 固定已验证的 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)，其中包含 `skills/apk-page-size-check/scripts/pageguard.py`；缺少规划工具的旧版本返回配置错误。
 
 沿用现有固定 MCP 依赖环境，启动前把 `ANDROID_SDK_TOOLKIT_ROOT` 指向兼容 Toolkit。本次不增加运行依赖。工具不构建、下载、操作设备或创建远端 issue。
 
