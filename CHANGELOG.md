@@ -2,7 +2,7 @@
 
 Dates are GitHub Release publication dates in UTC.
 
-## v0.4.0-preview.1 - 2026-12-14
+## v0.4.0-preview.1 - 2026-12-15
 
 - Add the read-only `distill_gradle_failure` MCP tool (and matching CLI helper `scripts/distill_gradle_failure.py`), delegating to `android-sdk-toolkit` `v0.16.0+` `gradle-lens` to compress noisy Gradle, NDK/CMake/Clang, Kotlin/KSP, and `adb logcat` failure logs into a ~25-line structured brief with optional read-only `project_root` `file:line` correlation, SHA-256 loop-breaker error fingerprinting, and built-in host-path redaction.
 - Degrade gracefully to the three-state `exit_code: 2` / `status: "unable"` contract if `ANDROID_SDK_TOOLKIT_ROOT` is unset or points to an older Toolkit checkout, keeping all existing pinned-Toolkit tools (`inspect_apk_16kb`, `inspect_android_project_16kb`, `plan_android_16kb_remediation`) unchanged.
