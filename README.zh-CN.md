@@ -11,7 +11,7 @@
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
-当前版本为 **v0.3.0**，配套 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)。变更见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本为 **v0.4.0-preview.1**（新增只读工具 `distill_gradle_failure` 对接 `android-sdk-toolkit` `v0.16.0+`，并保持与 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 
@@ -169,9 +169,27 @@ python -B examples/make_trial.py 'C:/Temp/Android MCP Trial'
 python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 ```
 
-## 参与贡献
+## 参与贡献与安全策略
 
-提交问题或改动前，请阅读[贡献指南](CONTRIBUTING.md)中的复现信息、开发检查与拉取请求说明。
+提交问题或改动前，请阅读[贡献指南](CONTRIBUTING.md)中的复现信息、开发检查与拉取请求说明；安全边界与漏洞私密上报请见[安全策略](SECURITY.md)。
+
+## 压缩 Gradle、NDK/CMake、KSP 与 logcat 失败日志
+
+自 **v0.4.0-preview.1** 起，新增只读 MCP 工具 `distill_gradle_failure`（及对应 CLI 辅助入口 `scripts/distill_gradle_failure.py`），委托外部 `android-sdk-toolkit` `v0.16.0+` 的 `gradle-lens` 将 4,000+ 行构建或 `adb logcat` 噪音日志压缩为 ~25 行结构化简报，支持只读 `project_root` 工程 `file:line` 关联定位、防死循环 SHA-256 指纹与本地路径脱敏（`<USER_HOME>`）。
+
+```json
+{
+  "log_path": "C:/Android builds/gradle-fail.log",
+  "project_root": "C:/Android projects/example",
+  "previous_fingerprint": "<可选 64 位十六进制 SHA-256>"
+}
+```
+
+`log_path` 与 `log_text` 必须二选一传入。返回严格遵循三态退出约定（`0`=`clean`、`1`=`failed`、`2`=`unable`）。当未配置 `ANDROID_SDK_TOOLKIT_ROOT` 或其指向旧版 Toolkit（如固定的 `v0.14.0` 提交）时，工具会优雅返回 `exit_code: 2`、`report.status: "unable"`，不影响 `inspect_apk_16kb`、`inspect_android_project_16kb` 与 `plan_android_16kb_remediation` 的既有行为。仅做静态日志与配置分析，不执行 Gradle/CMake/`adb`，也不修改任何工程文件。
+
+```sh
+python -I -B scripts/distill_gradle_failure.py build.log --project /path/to/android-project
+```
 
 ## Android/UTS 本地项目检查（源码原型）
 

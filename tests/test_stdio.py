@@ -52,7 +52,15 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((ROOT / "server.py").is_file(), "MCP server entry point is missing")
         async with self.client() as client:
             tools = (await client.list_tools()).tools
-            self.assertEqual([tool.name for tool in tools], ["inspect_apk_16kb", "inspect_android_project_16kb", "plan_android_16kb_remediation"])
+            self.assertEqual(
+                [tool.name for tool in tools],
+                [
+                    "inspect_apk_16kb",
+                    "inspect_android_project_16kb",
+                    "plan_android_16kb_remediation",
+                    "distill_gradle_failure",
+                ],
+            )
             self.assertEqual(set(tools[1].input_schema["properties"]),
                              {"project_root", "expected_abis", "source_files"})
             self.assertEqual(tools[1].input_schema["required"], ["project_root"])
@@ -62,6 +70,12 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
                              {"apk_path", "aar_manifest", "native_provenance"})
             self.assertEqual(tools[0].input_schema["required"], ["apk_path"])
             self.assertTrue(tools[0].annotations.read_only_hint)
+            self.assertEqual(
+                set(tools[3].input_schema["properties"]),
+                {"log_path", "log_text", "project_root", "previous_fingerprint", "max_brief_lines"},
+            )
+            self.assertTrue(tools[3].annotations.read_only_hint)
+            self.assertFalse(tools[3].annotations.open_world_hint)
 
     async def test_preserves_all_four_checker_statuses(self):
         async with self.client() as client:

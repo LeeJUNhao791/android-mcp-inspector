@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import re
@@ -14,8 +15,17 @@ from mcp.types import ToolAnnotations
 
 
 CHECKER = Path(__file__).resolve().parent / "vendor/apk-page-size-check/scripts/check_apk.py"
+_BRIDGE_SPEC = importlib.util.spec_from_file_location(
+    "distill_gradle_failure_bridge",
+    Path(__file__).resolve().parent / "scripts/distill_gradle_failure.py",
+)
+assert _BRIDGE_SPEC is not None and _BRIDGE_SPEC.loader is not None
+_BRIDGE = importlib.util.module_from_spec(_BRIDGE_SPEC)
+_BRIDGE_SPEC.loader.exec_module(_BRIDGE)
+distill_gradle_failure_report = _BRIDGE.distill_gradle_failure_report
+
 TOOLKIT_ROOT = os.environ.get("ANDROID_SDK_TOOLKIT_ROOT")
-mcp = MCPServer("android-mcp-inspector", version="0.3.0")
+mcp = MCPServer("android-mcp-inspector", version="0.4.0-preview.1")
 
 
 @dataclass
@@ -153,6 +163,34 @@ def plan_android_16kb_remediation(
             except (OSError, UnicodeError) as error:
                 raise ToolError("Toolkit PageGuard patch could not be read.") from error
         return RemediationResult(exit_code=completed.returncode, report=report, patch_previews=previews)
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+def distill_gradle_failure(
+    log_path: str | None = None,
+    log_text: str | None = None,
+    project_root: str | None = None,
+    previous_fingerprint: str | None = None,
+    max_brief_lines: int = 25,
+) -> InspectionResult:
+    """Distill noisy Gradle, NDK/CMake, Clang/ld.lld, Kotlin/KSP, or logcat failures.
+
+    Read-only: static log and project config analysis only; never executes Gradle,
+    CMake, or adb and never modifies project files. Supply exactly one of log_path
+    or log_text, plus optional project_root for file:line correlation and
+    previous_fingerprint for loop detection. Returns exit_code (0=clean, 1=failed,
+    2=unable) and the complete gradle-lens JSON report, degrading gracefully to
+    status="unable" if ANDROID_SDK_TOOLKIT_ROOT is missing or older than v0.16.0.
+    """
+    code, report = distill_gradle_failure_report(
+        log_path=log_path,
+        log_text=log_text,
+        project_root=project_root,
+        previous_fingerprint=previous_fingerprint,
+        max_brief_lines=max_brief_lines,
+        toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
+    )
+    return InspectionResult(exit_code=code, report=report)
 
 
 if __name__ == "__main__":

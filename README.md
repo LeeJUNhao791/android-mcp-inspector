@@ -8,7 +8,7 @@
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
-Current version: **v0.3.0**, paired with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8). See [CHANGELOG.md](CHANGELOG.md).
+Current version: **v0.4.0-preview.1** (adds read-only `distill_gradle_failure` for `android-sdk-toolkit` `v0.16.0+` while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
 
 ## Start with a controlled real Gradle workflow
 
@@ -232,9 +232,27 @@ Share first-use feedback on the synthetic trial in [issue #3](https://github.com
 
 The bundled checker and its CLI tests come from [Android SDK Toolkit v0.8.0](https://github.com/LeeJUNhao791/android-sdk-toolkit/tree/dbd640e7b4ccd8a87beb8ca1ed21be3b301b979c/skills/apk-page-size-check). The included [MIT license](LICENSE) covers these files. To run the upstream CLI suite, use `python -B -m unittest discover -s vendor/apk-page-size-check/tests -v`.
 
-## Contributing
+## Contributing & Security
 
-See the [contribution guide](CONTRIBUTING.md) for bug report details, development checks and pull request guidance.
+See the [contribution guide](CONTRIBUTING.md) for bug report details, development checks and pull request guidance, and [SECURITY.md](SECURITY.md) for supported versions, read-only boundaries, and private vulnerability reporting.
+
+## Distill Gradle, NDK/CMake, KSP & logcat failures
+
+Starting in **v0.4.0-preview.1**, the read-only MCP tool `distill_gradle_failure` (and matching CLI helper `scripts/distill_gradle_failure.py`) delegates to `android-sdk-toolkit` `v0.16.0+` [`gradle-lens`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/gradle-lens/SKILL.md) to compress noisy 4,000+ line build or `adb logcat` logs into a ~25-line structured brief with root-cause codes, read-only `project_root` `file:line` correlation, SHA-256 loop-breaker fingerprinting, and automatic host-path redaction (`<USER_HOME>`).
+
+```json
+{
+  "log_path": "C:/Android builds/gradle-fail.log",
+  "project_root": "C:/Android projects/example",
+  "previous_fingerprint": "<optional-64-hex-sha256>"
+}
+```
+
+Pass either `log_path` or inline `log_text` (never both). The response preserves the three-state exit contract (`0` = `clean`, `1` = `failed`, `2` = `unable`). If `ANDROID_SDK_TOOLKIT_ROOT` is unset or points to an older Toolkit checkout (such as the pinned `v0.14.0` commit), `distill_gradle_failure` returns `exit_code: 2` with `report.status: "unable"` cleanly without affecting `inspect_apk_16kb`, `inspect_android_project_16kb`, or `plan_android_16kb_remediation`. Static log and configuration analysis only: Gradle, CMake, and `adb` are never executed and project files are never modified.
+
+```sh
+python -I -B scripts/distill_gradle_failure.py build.log --project /path/to/android-project
+```
 
 ## Plan remediation with explicit evidence
 
