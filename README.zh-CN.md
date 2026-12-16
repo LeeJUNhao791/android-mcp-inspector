@@ -11,7 +11,7 @@
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
-当前版本为 **v0.4.0-preview.1**（新增只读工具 `distill_gradle_failure` 对接 `android-sdk-toolkit` `v0.16.0+`，并保持与 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
+当前版本为 **v0.5.0-preview.1**（新增只读工具 `attribute_16kb_ghost_deps` 对接 `android-sdk-toolkit` `v0.17.0+`，并保留 `distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 
@@ -172,6 +172,25 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 ## 参与贡献与安全策略
 
 提交问题或改动前，请阅读[贡献指南](CONTRIBUTING.md)中的复现信息、开发检查与拉取请求说明；安全边界与漏洞私密上报请见[安全策略](SECURITY.md)。
+
+## 16 KB 幽灵依赖归因与本地缓存升级雷达
+
+自 **v0.5.0-preview.1** 起，新增只读 MCP 工具 `attribute_16kb_ghost_deps`（及对应 CLI 辅助入口 `scripts/attribute_16kb_ghost_deps.py`），委托外部 `android-sdk-toolkit` `v0.17.0+` 的 [`ghost-16k`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/ghost-16k/SKILL.md) 检查 APK/AAB（或 `check_apk.py` JSON 报告）中未满足 16 KB 对齐的 64 位 `.so`，在只读本地 Gradle 缓存/AAR 目录中归因到 Maven 坐标，还原完整传递依赖链，定位 `gradle/libs.versions.toml` 与 `build.gradle(.kts)` 精确 `file:line` 声明，并检测本地缓存中是否已有全量 16 KB 对齐的更高版本。
+
+```json
+{
+  "artifact_path": "C:/Android builds/app-release.aab",
+  "deps_path": "C:/Android builds/deps.txt",
+  "gradle_cache_dir": "C:/Users/example/.gradle/caches",
+  "project_root": "C:/Android projects/example"
+}
+```
+
+`artifact_path`（`.apk`/`.aab`）与 `page_size_report_path` 必须二选一传入。返回遵循三态退出约定（`0`=`aligned`、`1`=`unaligned`、`2`=`unable`），`report` 包含 `unaligned_so_count`、`attributions[]`（含 `so_path`、`owner_coordinate`、`dependency_chain`、`project_declaration`、`local_cache_upgrade`）及 `summary_markdown`。当未配置 `ANDROID_SDK_TOOLKIT_ROOT` 或其版本早于 `v0.17.0` 时，优雅返回 `exit_code: 2` / `status: "unable"`，不影响既有工具。仅做纯离线静态分析，不执行 Gradle、不发起网络请求、不修改工程文件，并自动将宿主路径脱敏为 `<USER_HOME>`。
+
+```sh
+python -I -B scripts/attribute_16kb_ghost_deps.py app-release.aab --deps deps.txt --gradle-cache ~/.gradle/caches --project /path/to/android-project
+```
 
 ## 压缩 Gradle、NDK/CMake、KSP 与 logcat 失败日志
 

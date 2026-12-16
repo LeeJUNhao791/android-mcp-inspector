@@ -2,6 +2,12 @@
 
 Dates are GitHub Release publication dates in UTC.
 
+## v0.5.0-preview.1 - 2026-12-16
+
+- Add the read-only `attribute_16kb_ghost_deps` MCP tool (and matching CLI helper `scripts/attribute_16kb_ghost_deps.py`), delegating to `android-sdk-toolkit` `v0.17.0+` `ghost-16k` to inspect an APK/AAB (or `check_apk.py` JSON report) for unaligned 4 KB 64-bit `.so` files, attribute owners in read-only local Gradle caches/AAR directories, reconstruct full transitive dependency chains (`./gradlew :app:dependencies` / `gradle.lockfile`), correlate root declarations to exact project `file:line` hits, and surface Local Cache Upgrade Radar recommendations (`upgrade_verified_in_local_cache` vs `check_vendor_release_or_exclude`) alongside `summary_markdown`.
+- Degrade gracefully to the three-state `exit_code: 2` / `status: "unable"` contract if `ANDROID_SDK_TOOLKIT_ROOT` is unset or points to an older Toolkit checkout, keeping all existing tools (`inspect_apk_16kb`, `inspect_android_project_16kb`, `plan_android_16kb_remediation`, `distill_gradle_failure`) unchanged.
+- Report `0.5.0-preview.1` in MCP server initialization metadata.
+
 ## v0.4.0-preview.1 - 2026-12-15
 
 - Add the read-only `distill_gradle_failure` MCP tool (and matching CLI helper `scripts/distill_gradle_failure.py`), delegating to `android-sdk-toolkit` `v0.16.0+` `gradle-lens` to compress noisy Gradle, NDK/CMake/Clang, Kotlin/KSP, and `adb logcat` failure logs into a ~25-line structured brief with optional read-only `project_root` `file:line` correlation, SHA-256 loop-breaker error fingerprinting, and built-in host-path redaction.

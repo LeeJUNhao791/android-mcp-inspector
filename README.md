@@ -8,7 +8,7 @@
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
-Current version: **v0.4.0-preview.1** (adds read-only `distill_gradle_failure` for `android-sdk-toolkit` `v0.16.0+` while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
+Current version: **v0.5.0-preview.1** (adds read-only `attribute_16kb_ghost_deps` for `android-sdk-toolkit` `v0.17.0+` alongside `distill_gradle_failure` for `v0.16.0+` while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
 
 ## Start with a controlled real Gradle workflow
 
@@ -235,6 +235,25 @@ The bundled checker and its CLI tests come from [Android SDK Toolkit v0.8.0](htt
 ## Contributing & Security
 
 See the [contribution guide](CONTRIBUTING.md) for bug report details, development checks and pull request guidance, and [SECURITY.md](SECURITY.md) for supported versions, read-only boundaries, and private vulnerability reporting.
+
+## Attribute 16 KB ghost dependencies & local cache upgrades
+
+Starting in **v0.5.0-preview.1**, the read-only MCP tool `attribute_16kb_ghost_deps` (and matching CLI helper `scripts/attribute_16kb_ghost_deps.py`) delegates to `android-sdk-toolkit` `v0.17.0+` [`ghost-16k`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/ghost-16k/SKILL.md) to trace unaligned 4 KB 64-bit `.so` libraries in an APK/AAB (or `check_apk.py` JSON report) back to their owning Maven AAR in local Gradle caches, reconstruct full transitive dependency chains, locate exact project `file:line` declarations, and check whether a verified 16 KB aligned upgrade is already present in the local cache.
+
+```json
+{
+  "artifact_path": "C:/Android builds/app-release.aab",
+  "deps_path": "C:/Android builds/deps.txt",
+  "gradle_cache_dir": "C:/Users/example/.gradle/caches",
+  "project_root": "C:/Android projects/example"
+}
+```
+
+Pass either `artifact_path` (`.apk`/`.aab`) or `page_size_report_path` (never both). The structured response returns `exit_code` (`0` = `aligned`, `1` = `unaligned`, `2` = `unable`) and `report` with `unaligned_so_count`, `attributions[]` (`so_path`, `owner_coordinate`, `dependency_chain`, `project_declaration`, `local_cache_upgrade`), and `summary_markdown`. If `ANDROID_SDK_TOOLKIT_ROOT` is unset or older than `v0.17.0`, the tool degrades cleanly to `exit_code: 2` / `status: "unable"` without affecting existing tools. Static offline analysis only: Gradle is never executed, no network calls are made, host paths are redacted to `<USER_HOME>`, and project files are never modified.
+
+```sh
+python -I -B scripts/attribute_16kb_ghost_deps.py app-release.aab --deps deps.txt --gradle-cache ~/.gradle/caches --project /path/to/android-project
+```
 
 ## Distill Gradle, NDK/CMake, KSP & logcat failures
 

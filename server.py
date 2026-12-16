@@ -24,8 +24,17 @@ _BRIDGE = importlib.util.module_from_spec(_BRIDGE_SPEC)
 _BRIDGE_SPEC.loader.exec_module(_BRIDGE)
 distill_gradle_failure_report = _BRIDGE.distill_gradle_failure_report
 
+_GHOST_BRIDGE_SPEC = importlib.util.spec_from_file_location(
+    "attribute_16kb_ghost_deps_bridge",
+    Path(__file__).resolve().parent / "scripts/attribute_16kb_ghost_deps.py",
+)
+assert _GHOST_BRIDGE_SPEC is not None and _GHOST_BRIDGE_SPEC.loader is not None
+_GHOST_BRIDGE = importlib.util.module_from_spec(_GHOST_BRIDGE_SPEC)
+_GHOST_BRIDGE_SPEC.loader.exec_module(_GHOST_BRIDGE)
+attribute_16kb_ghost_deps_report = _GHOST_BRIDGE.attribute_16kb_ghost_deps_report
+
 TOOLKIT_ROOT = os.environ.get("ANDROID_SDK_TOOLKIT_ROOT")
-mcp = MCPServer("android-mcp-inspector", version="0.4.0-preview.1")
+mcp = MCPServer("android-mcp-inspector", version="0.5.0-preview.1")
 
 
 @dataclass
@@ -188,6 +197,40 @@ def distill_gradle_failure(
         project_root=project_root,
         previous_fingerprint=previous_fingerprint,
         max_brief_lines=max_brief_lines,
+        toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
+    )
+    return InspectionResult(exit_code=code, report=report)
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+def attribute_16kb_ghost_deps(
+    artifact_path: str | None = None,
+    page_size_report_path: str | None = None,
+    deps_path: str | None = None,
+    gradle_cache_dir: str | None = None,
+    aar_dir: str | None = None,
+    project_root: str | None = None,
+) -> InspectionResult:
+    """Attribute unaligned 4 KB 64-bit .so ghost dependencies and check local cache upgrades.
+
+    Read-only: static offline ELF64/ZIP, local Gradle cache/AAR, dependency tree,
+    and project config analysis only; never runs Gradle, downloads artifacts, or
+    modifies files. Supply exactly one of artifact_path (.apk/.aab) or
+    page_size_report_path (check_apk.py JSON), plus optional deps_path,
+    gradle_cache_dir, aar_dir, and project_root. Returns exit_code (0=aligned,
+    1=unaligned, 2=unable) and the structured ghost-16k JSON report containing
+    unaligned_so_count, attributions[] (so_path, owner_coordinate,
+    dependency_chain, project_declaration, local_cache_upgrade), and
+    summary_markdown. Degrades gracefully to status="unable" if
+    ANDROID_SDK_TOOLKIT_ROOT is missing or older than v0.17.0.
+    """
+    code, report = attribute_16kb_ghost_deps_report(
+        artifact_path=artifact_path,
+        page_size_report_path=page_size_report_path,
+        deps_path=deps_path,
+        gradle_cache_dir=gradle_cache_dir,
+        aar_dir=aar_dir,
+        project_root=project_root,
         toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
     )
     return InspectionResult(exit_code=code, report=report)
