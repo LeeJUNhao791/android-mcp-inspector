@@ -1,0 +1,76 @@
+EDITED TERMINAL TRANSCRIPT — actual offline MCP stdio + CLI output on synthetic fixtures.
+Synthetic inspection fixtures only: 4 KB-unaligned and 16 KB-aligned synthetic ARM64 ELF64 APKs,
+synthetic Gradle cache AARs, synthetic deps.txt, and synthetic demo-app/ Gradle files.
+Not an installable Android build or physical-device runtime test. Zero real paths or secrets.
+Inspector revision: 27ba28c3dc25102c57a7db250dcd9e0fec35c7ae (v0.5.0-preview.1)
+Toolkit revision:   9a8cef716550d611d91bd284e66a9154736f1285 (v0.17.0)
+Paths below use <DEMO_ROOT> placeholders; runtime host paths are redacted to <USER_HOME>.
+
+=== 1. Synthetic Fixture Integrity (SHA-256) ===
+app-demo-unaligned.apk : 18fb6e5bb13693bc982b777e6e039f6b7a6bb05c1ed9d6bde6d133eba4f48d90
+app-demo-aligned.apk   : b7786c695be12a398ceed4a1499c5061a92de517f17f98deb0470edef2095e97
+libghostcodec.so (4KB) : 55191f978c08d950e7a30be559c7d302cb0d1e70bed620b78b86b8d3ad944715
+libghostcodec.so (16KB): a0e6f0520f34c5d9a5eabf44fd48e6380150b2913169949ca32dc2589e8686b8
+libhealthy.so (16KB)   : 47d7eee3d403f8499cc3a9a5a77c5afe41468b1869ea7b70eb385b522571cf93
+
+=== 2. Official Python MCP SDK (mcp==2.3.0) Stdio Discovery ===
+> Client(StdioServerParameters(command='python', args=['-B', 'server.py']))
+tools: ["inspect_apk_16kb", "inspect_android_project_16kb", "plan_android_16kb_remediation", "distill_gradle_failure", "attribute_16kb_ghost_deps"]
+
+=== 3. Unaligned Synthetic APK Attribution (MCP stdio + CLI helper) ===
+> python -I -B scripts/attribute_16kb_ghost_deps.py <DEMO_ROOT>/app-demo-unaligned.apk \
+    --deps <DEMO_ROOT>/deps.txt \
+    --gradle-cache <DEMO_ROOT>/gradle-cache \
+    --project <DEMO_ROOT>/demo-app
+EXIT=1  status=unaligned  page_size=16384
+summary: checked_elf64=2, aligned=1, unaligned=1, attributed=1, local_cache_upgrades=1, scanned_aars=3
+
+--- summary_markdown (verbatim from actual run) ---
+# Ghost-16K Attribution Report [UNALIGNED]
+- Source: `app-demo-unaligned.apk` (apk) | 64-bit `.so` checked: **2** | Unaligned: **1** | Attributed: **1** | Local cache upgrades: **1**
+
+## Unaligned Native Libraries & Ghost-Dependency Chains
+1. **`lib/arm64-v8a/libghostcodec.so`** (`arm64-v8a`, `p_align=4096`, elf=`fail`, zip=`pass`)
+   - Owner: `com.legacy.codec:native-codec:1.4.2` (match: `exact_sha256`)
+   - Dependency chain [releaseRuntimeClasspath]: `com.acme.media:video-kit:3.2.0 -> com.legacy.codec:native-codec:1.4.2`
+   - Project declaration: `app/build.gradle.kts:2` (`implementation(libs.acme.video.kit)`)
+   - Upgrade radar: **`upgrade_verified_in_local_cache`** -> `com.legacy.codec:native-codec:2.1.0` (all 1 64-bit `.so` aligned 16 KB in local cache)
+
+- Boundaries: static offline analysis only; Gradle not executed; no network calls; project files unmodified; host paths redacted to `<USER_HOME>`.
+
+--- key structured attribution fields ---
+so_path            : lib/arm64-v8a/libghostcodec.so (abi=arm64-v8a, min_p_align=4096, elf=fail, zip=pass, offset=16384)
+owner_coordinate   : com.legacy.codec:native-codec:1.4.2 (match_confidence=exact_sha256)
+dependency_chain   : com.acme.media:video-kit:3.2.0 -> com.legacy.codec:native-codec:1.4.2 [releaseRuntimeClasspath]
+project_primary    : app/build.gradle.kts:2 (version_catalog_usage) -> implementation(libs.acme.video.kit)
+catalog_library    : gradle/libs.versions.toml:5 -> acme-video-kit = { module = "com.acme.media:video-kit", version.ref = "acmeVideo" }
+catalog_version    : gradle/libs.versions.toml:2 -> acmeVideo = "3.2.0"
+local_cache_upgrade: upgrade_verified_in_local_cache (1.4.2 -> 2.1.0, all_64bit_so_aligned_16kb=True)
+
+--- review-only Gradle constraint snippet ---
+Upgrade com.legacy.codec:native-codec from 1.4.2 to 2.1.0 (verified 16 KB aligned in local cache) via Gradle constraint:
+dependencies {
+    constraints {
+        implementation("com.legacy.codec:native-codec:2.1.0") {
+            because("Requires 16 KB ELF PT_LOAD alignment for Android 15+")
+        }
+    }
+}
+
+=== 4. Aligned Synthetic APK Rescan (MCP stdio + CLI helper) ===
+> python -I -B scripts/attribute_16kb_ghost_deps.py <DEMO_ROOT>/app-demo-aligned.apk \
+    --deps <DEMO_ROOT>/deps.txt \
+    --gradle-cache <DEMO_ROOT>/gradle-cache \
+    --project <DEMO_ROOT>/demo-app
+EXIT=0  status=aligned  unaligned_so_count=0
+# Ghost-16K Attribution Report [ALIGNED]
+- Source: `app-demo-aligned.apk` (apk) | 64-bit `.so` checked: **2** | Unaligned: **0** | Attributed: **0** | Local cache upgrades: **0**
+- Result: All inspected 64-bit native libraries satisfy 16 KB (`p_align >= 16384`) alignment.
+
+- Boundaries: static offline analysis only; Gradle not executed; no network calls; project files unmodified; host paths redacted to `<USER_HOME>`.
+
+=== 5. Parity & Read-Only Contract Verification ===
+mcp_vs_cli_full_json_and_exit_parity: True
+project_and_cache_inputs_unchanged  : True
+boundaries: {"static_analysis_only": true, "gradle_executed": false, "network_used": false, "project_files_modified": false, "host_paths_redacted": true}
+No Gradle execution, no network calls, no project edits, and no device/runtime acceptance claim.

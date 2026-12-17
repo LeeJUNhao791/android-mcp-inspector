@@ -1,7 +1,7 @@
 # Android MCP Inspector
 
 [![CI](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/latest)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector?include_prereleases)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [简体中文](README.zh-CN.md)
@@ -237,6 +237,10 @@ The bundled checker and its CLI tests come from [Android SDK Toolkit v0.8.0](htt
 See the [contribution guide](CONTRIBUTING.md) for bug report details, development checks and pull request guidance, and [SECURITY.md](SECURITY.md) for supported versions, read-only boundaries, and private vulnerability reporting.
 
 ## Attribute 16 KB ghost dependencies & local cache upgrades
+
+![Rendered 15-second transcript: official Python MCP SDK and CLI attribute a synthetic 4 KB-unaligned APK to its transitive Maven AAR, project file:line, and verified 16 KB local cache upgrade](docs/assets/ghost-16k-mcp-demo.gif)
+
+Rendered 15-second terminal transcript from an actual offline run of `attribute_16kb_ghost_deps` over the official Python MCP SDK (`mcp==2.3.0`) stdio transport and `scripts/attribute_16kb_ghost_deps.py` against a **synthetic** 4 KB-unaligned ARM64 APK, synthetic Gradle cache AARs, synthetic `deps.txt`, and synthetic Gradle catalog files (`v0.5.0-preview.1` + `android-sdk-toolkit` `v0.17.0`). Both MCP stdio and CLI returned identical JSON and exit codes (`1` unaligned, `0` aligned) with zero input mutations. This is a rendered transcript on synthetic inspection fixtures, not a live screen recording, installable build, or 16 KB device runtime proof. [Full transcript](docs/assets/ghost-16k-mcp-transcript.txt) · [Media manifest & SHA-256](docs/assets/media-manifest.json).
 
 Starting in **v0.5.0-preview.1**, the read-only MCP tool `attribute_16kb_ghost_deps` (and matching CLI helper `scripts/attribute_16kb_ghost_deps.py`) delegates to `android-sdk-toolkit` `v0.17.0+` [`ghost-16k`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/ghost-16k/SKILL.md) to trace unaligned 4 KB 64-bit `.so` libraries in an APK/AAB (or `check_apk.py` JSON report) back to their owning Maven AAR in local Gradle caches, reconstruct full transitive dependency chains, locate exact project `file:line` declarations, and check whether a verified 16 KB aligned upgrade is already present in the local cache.
 

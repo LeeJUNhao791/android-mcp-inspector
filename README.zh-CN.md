@@ -4,7 +4,7 @@
 [PageGuard 便携源码预览包](docs/portable-preview.zh-CN.md)。该本地预览与正式发布分开。
 
 [![CI](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/latest)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector?include_prereleases)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [English](README.md)
@@ -174,6 +174,10 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 提交问题或改动前，请阅读[贡献指南](CONTRIBUTING.md)中的复现信息、开发检查与拉取请求说明；安全边界与漏洞私密上报请见[安全策略](SECURITY.md)。
 
 ## 16 KB 幽灵依赖归因与本地缓存升级雷达
+
+![15 秒剪辑转录渲染：官方 Python MCP SDK 与 CLI 对合成 4 KB 未对齐 APK 完成传递 AAR 归因、工程 file:line 定位与本地缓存 16 KB 升级检测](docs/assets/ghost-16k-mcp-demo.gif)
+
+以上 15 秒终端转录动画由 `attribute_16kb_ghost_deps` 的实际离线运行结果渲染而成（官方 Python MCP SDK `mcp==2.3.0` stdio 与 `scripts/attribute_16kb_ghost_deps.py`，基线 `v0.5.0-preview.1` + `android-sdk-toolkit` `v0.17.0`），输入均为**合成检查夹具**（合成 4 KB 未对齐 ARM64 APK、合成 Gradle 缓存 AAR、合成 `deps.txt` 与合成工程配置文件）。MCP stdio 与 CLI 返回完全一致的 JSON 与退出码（未对齐 `1`、对齐 `0`），输入文件哈希未变。本动画为合成夹具的转录渲染，不是现场录屏、可安装构建或真机 16 KB 运行证明。[完整转录文本](docs/assets/ghost-16k-mcp-transcript.txt) · [媒体清单与 SHA-256](docs/assets/media-manifest.json)。
 
 自 **v0.5.0-preview.1** 起，新增只读 MCP 工具 `attribute_16kb_ghost_deps`（及对应 CLI 辅助入口 `scripts/attribute_16kb_ghost_deps.py`），委托外部 `android-sdk-toolkit` `v0.17.0+` 的 [`ghost-16k`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/ghost-16k/SKILL.md) 检查 APK/AAB（或 `check_apk.py` JSON 报告）中未满足 16 KB 对齐的 64 位 `.so`，在只读本地 Gradle 缓存/AAR 目录中归因到 Maven 坐标，还原完整传递依赖链，定位 `gradle/libs.versions.toml` 与 `build.gradle(.kts)` 精确 `file:line` 声明，并检测本地缓存中是否已有全量 16 KB 对齐的更高版本。
 

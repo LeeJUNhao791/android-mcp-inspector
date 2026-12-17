@@ -23,5 +23,39 @@
     "toolkitSource": "a17b3a730ffa9090d741d8edd938afeb026d0774",
     "comparedFiles": 31,
     "byteIdentical": true
-  }
+  },
+  "additionalDemos": [
+    {
+      "id": "ghost-16k-mcp-demo",
+      "recordedOn": "2026-12-17",
+      "capture": "Deterministic 15-second terminal transcript rendering from an actual offline MCP stdio + CLI run; not live screen capture",
+      "media": {
+        "path": "ghost-16k-mcp-demo.gif",
+        "bytes": 274558,
+        "sha256": "2535c22a48aabcb504ba64b6a61b1aaa571a9e3f5bcb5770d68379019790b5e3",
+        "durationSeconds": 15,
+        "width": 1280,
+        "height": 720,
+        "frames": 5
+      },
+      "transcript": {
+        "path": "ghost-16k-mcp-transcript.txt",
+        "bytes": 5061,
+        "sha256": "b8f8e030c36db96cf44f7dca99f0ace37c86cce56245c5ca55b77aeff238135c"
+      },
+      "recordedSources": {
+        "android-mcp-inspector": "27ba28c3dc25102c57a7db250dcd9e0fec35c7ae",
+        "android-sdk-toolkit": "9a8cef716550d611d91bd284e66a9154736f1285"
+      },
+      "client": "Official Python MCP SDK (mcp==2.3.0) over stdio and scripts/attribute_16kb_ghost_deps.py CLI helper",
+      "scope": "Synthetic 4 KB-unaligned and 16 KB-aligned ARM64 ELF64 APK fixtures, synthetic Gradle cache AARs, synthetic deps.txt, and synthetic demo-app/ Gradle files; static offline attribution only; complete CLI/MCP JSON and exit-code parity; zero input mutations; no installable app or 16 KB device runtime proof.",
+      "fixtureSha256": {
+        "app-demo-unaligned.apk": "18fb6e5bb13693bc982b777e6e039f6b7a6bb05c1ed9d6bde6d133eba4f48d90",
+        "app-demo-aligned.apk": "b7786c695be12a398ceed4a1499c5061a92de517f17f98deb0470edef2095e97",
+        "libghostcodec.so_4kb": "55191f978c08d950e7a30be559c7d302cb0d1e70bed620b78b86b8d3ad944715",
+        "libghostcodec.so_16kb": "a0e6f0520f34c5d9a5eabf44fd48e6380150b2913169949ca32dc2589e8686b8",
+        "libhealthy.so_16kb": "47d7eee3d403f8499cc3a9a5a77c5afe41468b1869ea7b70eb385b522571cf93"
+      }
+    }
+  ]
 }
