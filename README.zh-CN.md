@@ -11,7 +11,7 @@
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
-当前版本为 **v0.6.0-preview.1**（未发布；新增只读工具 `check_so_clash` 对接 `android-sdk-toolkit` `v0.18.0+`，并保留 `attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
+当前版本为 **v0.6.0-preview.1**（新增只读工具 `check_so_clash` 对接 `android-sdk-toolkit` `v0.18.0+`，并保留 `attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 
@@ -175,7 +175,7 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 
 ## 原生 `.so` 冲突、安全 `pickFirsts`、STL 混用与缺失 `DT_NEEDED` 检查
 
-自 **v0.6.0-preview.1**（未发布）起，新增只读 MCP 工具 `check_so_clash`（及对应 CLI 辅助入口 `scripts/check_so_clash.py`），委托外部 `android-sdk-toolkit` `v0.18.0+` 的 [`so-clash`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/so-clash/SKILL.md) 对一个或多个 `.aar`、`.apk`、`.aab` 或原生库目录执行纯标准库 ELF64/ELF32 冲突分析。
+自 **v0.6.0-preview.1** 起，新增只读 MCP 工具 `check_so_clash`（及对应 CLI 辅助入口 `scripts/check_so_clash.py`），委托外部 `android-sdk-toolkit` `v0.18.0+` 的 [`so-clash`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/so-clash/SKILL.md) 对一个或多个 `.aar`、`.apk`、`.aab` 或原生库目录执行纯标准库 ELF64/ELF32 冲突分析。
 
 ```json
 {

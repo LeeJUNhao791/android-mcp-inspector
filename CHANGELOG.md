@@ -2,7 +2,7 @@
 
 Dates are GitHub Release publication dates in UTC.
 
-## v0.6.0-preview.1 - Unreleased
+## v0.6.0-preview.1 - 2026-12-21
 
 - Add the read-only `check_so_clash` MCP tool (and matching CLI helper `scripts/check_so_clash.py`), delegating to `android-sdk-toolkit` `v0.18.0+` `so-clash` to analyze one or more `.aar`, `.apk`, `.aab` archives or native library directories (`lib/<abi>/*.so` / `jni/<abi>/*.so`) for duplicate `.so` content/ABI drift (`SC101`), identical-SHA-256 safe `pickFirsts` (`SC102`), C++ STL runtime mixing risk (`SC201` static ELF heuristic), missing `DT_NEEDED` native libraries (`SC202`), and cross-library strong global symbol collisions (`SC203`).
 - Validate input path arrays, ABI filters, and `--allow-needed` basenames strictly, redact host user paths to `<USER_HOME>`, enforce zero code execution / zero input mutations, and degrade gracefully to `exit_code: 2` / `status: "unable"` if `ANDROID_SDK_TOOLKIT_ROOT` is unset or older than `v0.18.0` without affecting existing tools.
