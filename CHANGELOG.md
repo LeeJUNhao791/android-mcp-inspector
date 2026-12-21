@@ -2,6 +2,12 @@
 
 Dates are GitHub Release publication dates in UTC.
 
+## v0.6.0-preview.1 - Unreleased
+
+- Add the read-only `check_so_clash` MCP tool (and matching CLI helper `scripts/check_so_clash.py`), delegating to `android-sdk-toolkit` `v0.18.0+` `so-clash` to analyze one or more `.aar`, `.apk`, `.aab` archives or native library directories (`lib/<abi>/*.so` / `jni/<abi>/*.so`) for duplicate `.so` content/ABI drift (`SC101`), identical-SHA-256 safe `pickFirsts` (`SC102`), C++ STL runtime mixing risk (`SC201` static ELF heuristic), missing `DT_NEEDED` native libraries (`SC202`), and cross-library strong global symbol collisions (`SC203`).
+- Validate input path arrays, ABI filters, and `--allow-needed` basenames strictly, redact host user paths to `<USER_HOME>`, enforce zero code execution / zero input mutations, and degrade gracefully to `exit_code: 2` / `status: "unable"` if `ANDROID_SDK_TOOLKIT_ROOT` is unset or older than `v0.18.0` without affecting existing tools.
+- Report `0.6.0-preview.1` in MCP server initialization metadata.
+
 ## v0.5.0-preview.1 - 2026-12-16
 
 - Add the read-only `attribute_16kb_ghost_deps` MCP tool (and matching CLI helper `scripts/attribute_16kb_ghost_deps.py`), delegating to `android-sdk-toolkit` `v0.17.0+` `ghost-16k` to inspect an APK/AAB (or `check_apk.py` JSON report) for unaligned 4 KB 64-bit `.so` files, attribute owners in read-only local Gradle caches/AAR directories, reconstruct full transitive dependency chains (`./gradlew :app:dependencies` / `gradle.lockfile`), correlate root declarations to exact project `file:line` hits, and surface Local Cache Upgrade Radar recommendations (`upgrade_verified_in_local_cache` vs `check_vendor_release_or_exclude`) alongside `summary_markdown`.

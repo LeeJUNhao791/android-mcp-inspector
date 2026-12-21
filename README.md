@@ -8,7 +8,7 @@
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
-Current version: **v0.5.0-preview.1** (adds read-only `attribute_16kb_ghost_deps` for `android-sdk-toolkit` `v0.17.0+` alongside `distill_gradle_failure` for `v0.16.0+` while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
+Current version: **v0.6.0-preview.1** (unreleased; adds read-only `check_so_clash` for `android-sdk-toolkit` `v0.18.0+` alongside `attribute_16kb_ghost_deps` for `v0.17.0+` and `distill_gradle_failure` for `v0.16.0+`, while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
 
 ## Start with a controlled real Gradle workflow
 
@@ -235,6 +235,27 @@ The bundled checker and its CLI tests come from [Android SDK Toolkit v0.8.0](htt
 ## Contributing & Security
 
 See the [contribution guide](CONTRIBUTING.md) for bug report details, development checks and pull request guidance, and [SECURITY.md](SECURITY.md) for supported versions, read-only boundaries, and private vulnerability reporting.
+
+## Check native `.so` clashes, safe `pickFirsts`, STL mixing & missing `DT_NEEDED`
+
+Starting in **v0.6.0-preview.1** (unreleased), the read-only MCP tool `check_so_clash` (and matching CLI helper `scripts/check_so_clash.py`) delegates to `android-sdk-toolkit` `v0.18.0+` [`so-clash`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/so-clash/SKILL.md) to run pure-stdlib ELF64/ELF32 and archive clash analysis across one or more `.aar`, `.apk`, `.aab` files or native library directories.
+
+```json
+{
+  "inputs": [
+    "C:/Android builds/sdk-a.aar",
+    "C:/Android builds/sdk-b.aar"
+  ],
+  "abis": ["arm64-v8a"],
+  "allow_needed": ["libvendor_oem.so"]
+}
+```
+
+Only `inputs` is required (`abis` and `allow_needed` are optional). The structured response returns `exit_code` (`0` = `clean`, `1` = `clash`, `2` = `unable`) and `report` with `summary`, `findings[]` (`SC101` ABI drift, `SC102` identical-SHA-256 safe `pickFirsts`, `SC201` static STL mixing heuristic, `SC202` missing `DT_NEEDED`, `SC203` cross-library strong symbol collision), `safe_pick_firsts[]`, `abi_matrix`, and `summary_markdown`. If `ANDROID_SDK_TOOLKIT_ROOT` is unset or older than `v0.18.0`, the tool degrades cleanly to `exit_code: 2` / `status: "unable"` without affecting existing tools. Static offline analysis only: zero code executed, zero network calls, host paths redacted to `<USER_HOME>`, and inputs are never modified.
+
+```sh
+python -I -B scripts/check_so_clash.py sdk-a.aar sdk-b.aar --abi arm64-v8a
+```
 
 ## Attribute 16 KB ghost dependencies & local cache upgrades
 

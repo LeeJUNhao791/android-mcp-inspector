@@ -11,7 +11,7 @@
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
-当前版本为 **v0.5.0-preview.1**（新增只读工具 `attribute_16kb_ghost_deps` 对接 `android-sdk-toolkit` `v0.17.0+`，并保留 `distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
+当前版本为 **v0.6.0-preview.1**（未发布；新增只读工具 `check_so_clash` 对接 `android-sdk-toolkit` `v0.18.0+`，并保留 `attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 
@@ -172,6 +172,27 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 ## 参与贡献与安全策略
 
 提交问题或改动前，请阅读[贡献指南](CONTRIBUTING.md)中的复现信息、开发检查与拉取请求说明；安全边界与漏洞私密上报请见[安全策略](SECURITY.md)。
+
+## 原生 `.so` 冲突、安全 `pickFirsts`、STL 混用与缺失 `DT_NEEDED` 检查
+
+自 **v0.6.0-preview.1**（未发布）起，新增只读 MCP 工具 `check_so_clash`（及对应 CLI 辅助入口 `scripts/check_so_clash.py`），委托外部 `android-sdk-toolkit` `v0.18.0+` 的 [`so-clash`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/so-clash/SKILL.md) 对一个或多个 `.aar`、`.apk`、`.aab` 或原生库目录执行纯标准库 ELF64/ELF32 冲突分析。
+
+```json
+{
+  "inputs": [
+    "C:/Android builds/sdk-a.aar",
+    "C:/Android builds/sdk-b.aar"
+  ],
+  "abis": ["arm64-v8a"],
+  "allow_needed": ["libvendor_oem.so"]
+}
+```
+
+仅 `inputs` 必填（`abis` 与 `allow_needed` 可选）。返回遵循三态退出约定（`0`=`clean`、`1`=`clash`、`2`=`unable`），`report` 包含 `summary`、`findings[]`（`SC101` ABI 漂移、`SC102` 哈希一致的安全 `pickFirsts`、`SC201` 静态 STL 混用启发式、`SC202` 缺失 `DT_NEEDED`、`SC203` 跨库强符号冲突）、`safe_pick_firsts[]`、`abi_matrix` 与 `summary_markdown`。未配置 `ANDROID_SDK_TOOLKIT_ROOT` 或版本早于 `v0.18.0` 时，优雅返回 `exit_code: 2` / `status: "unable"`，不影响既有工具。仅纯离线静态分析，不执行任何原生代码、无网络访问、宿主路径脱敏为 `<USER_HOME>`、绝不修改输入文件。
+
+```sh
+python -I -B scripts/check_so_clash.py sdk-a.aar sdk-b.aar --abi arm64-v8a
+```
 
 ## 16 KB 幽灵依赖归因与本地缓存升级雷达
 

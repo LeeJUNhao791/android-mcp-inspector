@@ -33,8 +33,17 @@ _GHOST_BRIDGE = importlib.util.module_from_spec(_GHOST_BRIDGE_SPEC)
 _GHOST_BRIDGE_SPEC.loader.exec_module(_GHOST_BRIDGE)
 attribute_16kb_ghost_deps_report = _GHOST_BRIDGE.attribute_16kb_ghost_deps_report
 
+_SO_CLASH_BRIDGE_SPEC = importlib.util.spec_from_file_location(
+    "check_so_clash_bridge",
+    Path(__file__).resolve().parent / "scripts/check_so_clash.py",
+)
+assert _SO_CLASH_BRIDGE_SPEC is not None and _SO_CLASH_BRIDGE_SPEC.loader is not None
+_SO_CLASH_BRIDGE = importlib.util.module_from_spec(_SO_CLASH_BRIDGE_SPEC)
+_SO_CLASH_BRIDGE_SPEC.loader.exec_module(_SO_CLASH_BRIDGE)
+check_so_clash_report = _SO_CLASH_BRIDGE.check_so_clash_report
+
 TOOLKIT_ROOT = os.environ.get("ANDROID_SDK_TOOLKIT_ROOT")
-mcp = MCPServer("android-mcp-inspector", version="0.5.0-preview.1")
+mcp = MCPServer("android-mcp-inspector", version="0.6.0-preview.1")
 
 
 @dataclass
@@ -231,6 +240,31 @@ def attribute_16kb_ghost_deps(
         gradle_cache_dir=gradle_cache_dir,
         aar_dir=aar_dir,
         project_root=project_root,
+        toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
+    )
+    return InspectionResult(exit_code=code, report=report)
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+def check_so_clash(
+    inputs: list[str],
+    abis: list[str] | None = None,
+    allow_needed: list[str] | None = None,
+) -> InspectionResult:
+    """Detect native .so clashes, unsafe pickFirsts, STL mixing, missing DT_NEEDED, and symbol collisions.
+
+    Read-only: pure static ELF64/ELF32 and archive inspection only; never executes
+    native code, downloads files, or modifies inputs. Supply one or more .aar, .apk,
+    .aab archives or native library directories in inputs, plus optional abis filter
+    and allow_needed basenames. Returns exit_code (0=clean, 1=clash, 2=unable) and
+    the structured so-clash JSON report (summary, findings for SC101/SC102/SC201/SC202/SC203,
+    safe_pick_firsts, abi_matrix, summary_markdown). Degrades gracefully to
+    status="unable" if ANDROID_SDK_TOOLKIT_ROOT is missing or older than v0.18.0.
+    """
+    code, report = check_so_clash_report(
+        inputs=inputs,
+        abis=abis,
+        allow_needed=allow_needed,
         toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
     )
     return InspectionResult(exit_code=code, report=report)

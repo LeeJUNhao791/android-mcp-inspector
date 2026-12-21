@@ -60,6 +60,7 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
                     "plan_android_16kb_remediation",
                     "distill_gradle_failure",
                     "attribute_16kb_ghost_deps",
+                    "check_so_clash",
                 ],
             )
             self.assertEqual(set(tools[1].input_schema["properties"]),
@@ -90,6 +91,13 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
             )
             self.assertTrue(tools[4].annotations.read_only_hint)
             self.assertFalse(tools[4].annotations.open_world_hint)
+            self.assertEqual(
+                set(tools[5].input_schema["properties"]),
+                {"inputs", "abis", "allow_needed"},
+            )
+            self.assertEqual(tools[5].input_schema["required"], ["inputs"])
+            self.assertTrue(tools[5].annotations.read_only_hint)
+            self.assertFalse(tools[5].annotations.open_world_hint)
 
     async def test_preserves_all_four_checker_statuses(self):
         async with self.client() as client:
