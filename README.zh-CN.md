@@ -175,6 +175,10 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 
 ## 原生 `.so` 冲突、安全 `pickFirsts`、STL 混用与缺失 `DT_NEEDED` 检查
 
+![15 秒剪辑转录渲染：官方 Python MCP SDK 与 CLI 在合成 AAR 夹具上捕获 SC101 libc++_shared.so 漂移与 SC202 缺失 DT_NEEDED，并在对齐复扫后输出 SC102 安全 pickFirsts](docs/assets/so-clash-mcp-demo.gif)
+
+以上 15 秒终端转录动画由 `check_so_clash` 的实际离线运行结果渲染而成（官方 Python MCP SDK `mcp==2.3.0` stdio 与 `scripts/check_so_clash.py`，基线 `v0.6.0-preview.1` + `android-sdk-toolkit` `v0.18.0`），输入均为 `android-sdk-toolkit/skills/so-clash/examples/build_fixtures.py` 生成的**合成** `arm64-v8a` ELF64 AAR 夹具。MCP stdio 与 CLI 返回完全一致的 JSON 与退出码（修复前 `1` 捕获 `SC101` `libc++_shared.so` 漂移与 `SC202` 缺失 `libhelper.so`，修复后 `0` 通过并输出 `SC102` 安全 `pickFirsts`），宿主路径脱敏为 `<USER_HOME>`，输入文件哈希未变。本动画为合成夹具的转录渲染，不是现场录屏、可安装构建或真机动态链接运行证明。[完整转录文本](docs/assets/so-clash-mcp-transcript.txt) · [媒体清单与 SHA-256](docs/assets/media-manifest.json)。
+
 自 **v0.6.0-preview.1** 起，新增只读 MCP 工具 `check_so_clash`（及对应 CLI 辅助入口 `scripts/check_so_clash.py`），委托外部 `android-sdk-toolkit` `v0.18.0+` 的 [`so-clash`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/so-clash/SKILL.md) 对一个或多个 `.aar`、`.apk`、`.aab` 或原生库目录执行纯标准库 ELF64/ELF32 冲突分析。
 
 ```json
