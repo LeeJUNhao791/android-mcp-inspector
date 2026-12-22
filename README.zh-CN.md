@@ -4,14 +4,14 @@
 [PageGuard 便携源码预览包](docs/portable-preview.zh-CN.md)。该本地预览与正式发布分开。
 
 [![CI](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector?include_prereleases)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [English](README.md)
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
-当前版本为 **v0.6.0-preview.1**（新增只读工具 `check_so_clash` 对接 `android-sdk-toolkit` `v0.18.0+`，并保留 `attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
+当前版本为 **v0.6.0**（新增只读工具 `check_so_clash` 对接 `android-sdk-toolkit` `v0.18.0+`，并保留 `attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
 

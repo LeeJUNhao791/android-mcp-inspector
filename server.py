@@ -43,7 +43,7 @@ _SO_CLASH_BRIDGE_SPEC.loader.exec_module(_SO_CLASH_BRIDGE)
 check_so_clash_report = _SO_CLASH_BRIDGE.check_so_clash_report
 
 TOOLKIT_ROOT = os.environ.get("ANDROID_SDK_TOOLKIT_ROOT")
-mcp = MCPServer("android-mcp-inspector", version="0.6.0-preview.1")
+mcp = MCPServer("android-mcp-inspector", version="0.6.0")
 
 
 @dataclass

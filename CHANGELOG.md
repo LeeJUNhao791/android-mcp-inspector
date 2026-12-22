@@ -2,6 +2,13 @@
 
 Dates are GitHub Release publication dates in UTC.
 
+## v0.6.0 - 2026-12-22
+
+- Promote the preview wave (`v0.4.0-preview.1` `distill_gradle_failure`, `v0.5.0-preview.1` `attribute_16kb_ghost_deps`, and `v0.6.0-preview.1` `check_so_clash`) to stable **v0.6.0**, verified against `android-sdk-toolkit` `v0.18.0` (`da276e7ea0414e01ec52c6bf50e44ae1581cef3a`) with 51/51 passing tests (official Python MCP SDK `mcp==2.3.0` stdio and CLI parity).
+- Include hash-verified 15-second offline terminal demo GIFs, sanitized transcripts, and `docs/assets/media-manifest.json` provenance for both `check_so_clash` (`so-clash-mcp-demo.gif`) and `attribute_16kb_ghost_deps` (`ghost-16k-mcp-demo.gif`) in bilingual READMEs.
+- Preserve strict read-only/offline guarantees, `<USER_HOME>` path redaction, graceful `exit_code: 2` / `status: "unable"` degradation when `ANDROID_SDK_TOOLKIT_ROOT` is unset or older, and full compatibility with all v0.3.0 tools.
+- Report `0.6.0` in MCP server initialization metadata.
+
 ## v0.6.0-preview.1 - 2026-12-21
 
 - Add the read-only `check_so_clash` MCP tool (and matching CLI helper `scripts/check_so_clash.py`), delegating to `android-sdk-toolkit` `v0.18.0+` `so-clash` to analyze one or more `.aar`, `.apk`, `.aab` archives or native library directories (`lib/<abi>/*.so` / `jni/<abi>/*.so`) for duplicate `.so` content/ABI drift (`SC101`), identical-SHA-256 safe `pickFirsts` (`SC102`), C++ STL runtime mixing risk (`SC201` static ELF heuristic), missing `DT_NEEDED` native libraries (`SC202`), and cross-library strong global symbol collisions (`SC203`).

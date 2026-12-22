@@ -1,14 +1,14 @@
 # Android MCP Inspector
 
 [![CI](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/android-mcp-inspector/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector?include_prereleases)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/android-mcp-inspector)](https://github.com/LeeJUNhao791/android-mcp-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [简体中文](README.zh-CN.md)
 
 A local MCP server that checks Android projects and APKs for 16 KB alignment and traces native libraries to candidate AARs. The stdio tool `inspect_apk_16kb` checks the ELF segments and ZIP layout of an APK you own or are authorized to inspect.
 
-Current version: **v0.6.0-preview.1** (adds read-only `check_so_clash` for `android-sdk-toolkit` `v0.18.0+` alongside `attribute_16kb_ghost_deps` for `v0.17.0+` and `distill_gradle_failure` for `v0.16.0+`, while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
+Current version: **v0.6.0** (adds read-only `check_so_clash` for `android-sdk-toolkit` `v0.18.0+` alongside `attribute_16kb_ghost_deps` for `v0.17.0+` and `distill_gradle_failure` for `v0.16.0+`, while preserving **v0.3.0** compatibility with [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8)). See [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
 
 ## Start with a controlled real Gradle workflow
 
