@@ -51,6 +51,7 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
     async def test_exposes_read_only_inspection_tools(self):
         self.assertTrue((ROOT / "server.py").is_file(), "MCP server entry point is missing")
         async with self.client() as client:
+            self.assertEqual(client.server_info.version, "0.7.0")
             tools = (await client.list_tools()).tools
             self.assertEqual(
                 [tool.name for tool in tools],
@@ -61,6 +62,7 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
                     "distill_gradle_failure",
                     "attribute_16kb_ghost_deps",
                     "check_so_clash",
+                    "check_kmp_16kb",
                 ],
             )
             self.assertEqual(set(tools[1].input_schema["properties"]),
@@ -98,6 +100,12 @@ class InspectorStdioTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(tools[5].input_schema["required"], ["inputs"])
             self.assertTrue(tools[5].annotations.read_only_hint)
             self.assertFalse(tools[5].annotations.open_world_hint)
+            self.assertEqual(
+                set(tools[6].input_schema["properties"]),
+                {"project_dir", "aab_path", "aar_paths", "so_dirs", "fail_on"},
+            )
+            self.assertTrue(tools[6].annotations.read_only_hint)
+            self.assertFalse(tools[6].annotations.open_world_hint)
 
     async def test_preserves_all_four_checker_statuses(self):
         async with self.client() as client:

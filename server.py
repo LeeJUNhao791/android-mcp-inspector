@@ -42,8 +42,17 @@ _SO_CLASH_BRIDGE = importlib.util.module_from_spec(_SO_CLASH_BRIDGE_SPEC)
 _SO_CLASH_BRIDGE_SPEC.loader.exec_module(_SO_CLASH_BRIDGE)
 check_so_clash_report = _SO_CLASH_BRIDGE.check_so_clash_report
 
+_KMP_16KB_BRIDGE_SPEC = importlib.util.spec_from_file_location(
+    "check_kmp_16kb_bridge",
+    Path(__file__).resolve().parent / "scripts/check_kmp_16kb.py",
+)
+assert _KMP_16KB_BRIDGE_SPEC is not None and _KMP_16KB_BRIDGE_SPEC.loader is not None
+_KMP_16KB_BRIDGE = importlib.util.module_from_spec(_KMP_16KB_BRIDGE_SPEC)
+_KMP_16KB_BRIDGE_SPEC.loader.exec_module(_KMP_16KB_BRIDGE)
+check_kmp_16kb_report = _KMP_16KB_BRIDGE.check_kmp_16kb_report
+
 TOOLKIT_ROOT = os.environ.get("ANDROID_SDK_TOOLKIT_ROOT")
-mcp = MCPServer("android-mcp-inspector", version="0.6.0")
+mcp = MCPServer("android-mcp-inspector", version="0.7.0")
 
 
 @dataclass
@@ -265,6 +274,38 @@ def check_so_clash(
         inputs=inputs,
         abis=abis,
         allow_needed=allow_needed,
+        toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
+    )
+    return InspectionResult(exit_code=code, report=report)
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+def check_kmp_16kb(
+    project_dir: str | None = None,
+    aab_path: str | None = None,
+    aar_paths: list[str] | None = None,
+    so_dirs: list[str] | None = None,
+    fail_on: str | None = None,
+) -> InspectionResult:
+    """Audit AGP 9.0 + Kotlin Multiplatform projects, native ELF64 .so files, and .aab BundleConfig.pb for 16 KB readiness.
+
+    Read-only: pure static Gradle/TOML/cinterop/CMake, ELF64 PT_LOAD, ZIP layout,
+    and binary protobuf BundleConfig.pb inspection only; never executes Gradle,
+    CMake, or native code, makes no network calls, and never modifies inputs.
+    Supply at least one of project_dir, aab_path, aar_paths, or so_dirs, plus
+    optional fail_on threshold ("high", "medium", or "low"). Returns exit_code
+    (0=clean, 1=blocked, 2=unable) and the structured kmp-16k JSON report with
+    redacted host paths (<USER_HOME>) and secrets (<REDACTED_SECRET>), decoded
+    bundle_config, summary counts, and rule findings (KM101-KM303). Degrades
+    gracefully to status="unable" if ANDROID_SDK_TOOLKIT_ROOT is missing or
+    older than v0.19.0.
+    """
+    code, report = check_kmp_16kb_report(
+        project_dir=project_dir,
+        aab_path=aab_path,
+        aar_paths=aar_paths,
+        so_dirs=so_dirs,
+        fail_on=fail_on,
         toolkit_root=os.environ.get("ANDROID_SDK_TOOLKIT_ROOT") or TOOLKIT_ROOT,
     )
     return InspectionResult(exit_code=code, report=report)

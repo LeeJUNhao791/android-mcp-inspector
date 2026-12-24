@@ -2,6 +2,14 @@
 
 Dates are GitHub Release publication dates in UTC.
 
+## [v0.7.0] - 2026-12-24
+
+- Add the read-only `check_kmp_16kb` MCP tool (and matching CLI helper `scripts/check_kmp_16kb.py`), delegating to `android-sdk-toolkit` `v0.19.0` (`6d7beb7715d35f38d54855a468b193b48fc4875a`) `kmp-16k` to audit AGP 9.0 + Kotlin Multiplatform Gradle/TOML/cinterop/CMake configurations, 64-bit ELF `PT_LOAD` alignment, `.aab` ZIP storage/offset alignment, and pure-stdlib binary protobuf `BundleConfig.pb` (`KM101`–`KM303`), with optional `fail_on` (`high|medium|low`) severity gating.
+- Validate all path/list/threshold arguments strictly (rejecting `..` path traversal and excess inputs), redact host user paths (`<USER_HOME>`) and credential/signing secrets (`<REDACTED_SECRET>`), enforce zero code/Gradle execution and zero input mutations, and degrade gracefully to `exit_code: 2` / `status: "unable"` if `ANDROID_SDK_TOOLKIT_ROOT` is unset, missing, or older than `v0.19.0` without affecting any existing MCP tools.
+- Add bridge and official Python MCP SDK (`mcp==2.3.0`) stdio parity tests (`tests/test_kmp_16kb_bridge.py`, `tests/test_kmp_16kb_stdio.py`) and pin `.github/workflows/ci.yml` to `android-sdk-toolkit` `v0.19.0` (59/59 passing tests across MCP stdio, bridge, portable, and bundled checker suites).
+- Add a hash-verified 15-second offline terminal demo GIF (`docs/assets/kmp-16k-mcp-demo.gif`), verbatim redacted transcript (`docs/assets/kmp-16k-mcp-demo-transcript.txt`), `docs/assets/media-manifest.json` provenance, and bilingual MCP tool tables in `README.md` and `README.zh-CN.md`.
+- Report `0.7.0` in MCP server initialization metadata.
+
 ## v0.6.0 - 2026-12-22
 
 - Promote the preview wave (`v0.4.0-preview.1` `distill_gradle_failure`, `v0.5.0-preview.1` `attribute_16kb_ghost_deps`, and `v0.6.0-preview.1` `check_so_clash`) to stable **v0.6.0**, verified against `android-sdk-toolkit` `v0.18.0` (`da276e7ea0414e01ec52c6bf50e44ae1581cef3a`) with 51/51 passing tests (official Python MCP SDK `mcp==2.3.0` stdio and CLI parity).

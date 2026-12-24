@@ -11,9 +11,23 @@
 
 本地 MCP 服务，通过 stdio 提供 `inspect_apk_16kb` 工具，检查 APK 的 ELF 段与 ZIP 布局是否满足 Android 16 KB 对齐要求。可结合同一次构建的 AAR 清单和原生库溯源数据，查找候选依赖。
 
-当前版本为 **v0.6.0**（新增只读工具 `check_so_clash` 对接 `android-sdk-toolkit` `v0.18.0+`，并保留 `attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
+当前版本为 **v0.7.0**（新增只读工具 `check_kmp_16kb` 对接 `android-sdk-toolkit` `v0.19.0+`，并保留 `check_so_clash` 对接 `v0.18.0+`、`attribute_16kb_ghost_deps` 对接 `v0.17.0+`、`distill_gradle_failure` 对接 `v0.16.0+` 及 **v0.3.0** 固定 [Toolkit `cd100c634b4e97950cb9b5da4c5e196d8cd54ce8`](https://github.com/LeeJUNhao791/android-sdk-toolkit/commit/cd100c634b4e97950cb9b5da4c5e196d8cd54ce8) 的兼容）。变更见 [CHANGELOG.md](CHANGELOG.md) · 安全策略见 [SECURITY.md](SECURITY.md)。
 
 工具读取你拥有或获准检查的本地文件，不修改 APK 或修复 ELF。静态检查结果不等于真机安装、启动或运行验证。
+
+## MCP 工具一览
+
+全部 7 个 stdio MCP 工具均严格**只读**（`readOnlyHint: true`、`openWorldHint: false`）、100% 离线运行，绝不执行 Gradle/CMake，也不修改任何输入文件：
+
+| MCP 工具 | CLI 辅助入口 / Skill | 最低 Toolkit 版本 | 能力范围与退出码 |
+| --- | --- | --- | --- |
+| `inspect_apk_16kb` | 内置 `vendor/apk-page-size-check` | 内置（无需外部） | APK 16 KB ELF64 与 ZIP 对齐检查 + AAR/strip 链溯源（`0` pass、`1` fail、`2` invalid、`3` not_applicable） |
+| `inspect_android_project_16kb` | `android-project-check` | `v0.14.0+` | 本地 Android/UTS 工程 AAR 16 KB 巡检 + C/C++ 源码提示（`0`/`1`/`2`/`3` no_matches） |
+| `plan_android_16kb_remediation` | `pageguard` | `v0.14.0+` | 基于显式证据的 APK/AAB 归因与审阅用 CMake 补丁预览（`0`/`1`/`2`/`3`） |
+| `distill_gradle_failure` | `scripts/distill_gradle_failure.py`（`gradle-lens`） | `v0.16.0+` | 压缩 Gradle/NDK/KSP/logcat 噪音日志为 ~25 行根因简报与 SHA-256 防死循环指纹（`0` clean、`1` failed、`2` unable） |
+| `attribute_16kb_ghost_deps` | `scripts/attribute_16kb_ghost_deps.py`（`ghost-16k`） | `v0.17.0+` | 4 KB `.so` 幽灵依赖 Maven 归因、`file:line` 定位与本地缓存 16 KB 升级雷达（`0` aligned、`1` unaligned、`2` unable） |
+| `check_so_clash` | `scripts/check_so_clash.py`（`so-clash`） | `v0.18.0+` | `.so` ABI 漂移（`SC101`）、安全 `pickFirsts`（`SC102`）、STL 混用（`SC201`）、缺失 `DT_NEEDED`（`SC202`）、强符号冲突（`SC203`）（`0` clean、`1` clash、`2` unable） |
+| `check_kmp_16kb` | `scripts/check_kmp_16kb.py`（`kmp-16k`） | `v0.19.0+` | AGP 9.0 + KMP 插件/版本门禁、cinterop/CMake 16 KB 链接参数、ELF64 `PT_LOAD`、`.aab` ZIP 与纯标准库 protobuf `BundleConfig.pb` 解析（`KM101`–`KM303`，支持 `fail_on`）（`0` clean、`1` blocked、`2` unable） |
 
 ## 从受控真实 Gradle 流程开始
 
@@ -172,6 +186,30 @@ python -B -m unittest discover -s vendor/apk-page-size-check/tests -v
 ## 参与贡献与安全策略
 
 提交问题或改动前，请阅读[贡献指南](CONTRIBUTING.md)中的复现信息、开发检查与拉取请求说明；安全边界与漏洞私密上报请见[安全策略](SECURITY.md)。
+
+## AGP 9.0 + KMP 与 `.aab` `BundleConfig.pb` 16 KB 交付门禁
+
+![15 秒剪辑转录渲染：官方 Python MCP SDK 与 CLI 在合成 KMP 工程和 .aab 上捕获 KM101-KM303 全部规则并解析二进制 BundleConfig.pb，迁移复扫后以 PAGE_ALIGNMENT_16K 全绿通过](docs/assets/kmp-16k-mcp-demo.gif)
+
+以上 15 秒终端转录动画由 `check_kmp_16kb` 的实际离线运行结果渲染而成（官方 Python MCP SDK `mcp==2.3.0` stdio 与 `scripts/check_kmp_16kb.py`，基线 `v0.7.0` + `android-sdk-toolkit` `v0.19.0`），输入均为 `android-sdk-toolkit/skills/kmp-16k/examples/build_fixtures.py` 生成的**合成** AGP 9.0 + KMP 工程目录、`arm64-v8a` ELF64 `.so`、二进制 protobuf `BundleConfig.pb` 与 `.aab` 夹具。MCP stdio 与 CLI 返回完全一致的 JSON 与退出码（修复前 `1` 捕获 `KM101`–`KM303` 全部 8 条规则，修复后 `0` 通过并验证 `PAGE_ALIGNMENT_16K`），自动将宿主路径脱敏为 `<USER_HOME>`、密钥脱敏为 `<REDACTED_SECRET>`，输入文件哈希未变。本动画为合成夹具的转录渲染，不是现场录屏、可安装构建或真机 16 KB 运行证明。[完整转录文本](docs/assets/kmp-16k-mcp-demo-transcript.txt) · [媒体清单与 SHA-256](docs/assets/media-manifest.json)。
+
+自 **v0.7.0** 起，新增只读 MCP 工具 `check_kmp_16kb`（及对应 CLI 辅助入口 `scripts/check_kmp_16kb.py`），委托外部 `android-sdk-toolkit` `v0.19.0+` 的 [`kmp-16k`](https://github.com/LeeJUNhao791/android-sdk-toolkit/blob/main/skills/kmp-16k/SKILL.md) 对 Kotlin Multiplatform + AGP 9.0 工程、`.aab`（含零依赖纯标准库二进制 protobuf `BundleConfig.pb` 解码）、`.aar` 与 `.so` 目录执行纯离线静态检查。
+
+```json
+{
+  "project_dir": "C:/Android projects/kmp-app",
+  "aab_path": "C:/Android builds/app-release.aab",
+  "aar_paths": ["C:/Android builds/vendor.aar"],
+  "so_dirs": ["C:/Android builds/native-libs"],
+  "fail_on": "high"
+}
+```
+
+`project_dir`、`aab_path`、`aar_paths`、`so_dirs` 至少提供其一（`fail_on` 可选：`"high"`、`"medium"` 或 `"low"`）。返回遵循三态退出约定（`0`=`clean`、`1`=`blocked`、`2`=`unable`），`report` 包含 `versions`、解码后的 `bundle_config`、`elf64_libraries`、`summary`（含 `KM101`–`KM303` 计数）、`findings[]`、`boundaries` 与 `summary_markdown`。未配置 `ANDROID_SDK_TOOLKIT_ROOT` 或版本早于 `v0.19.0` 时，优雅返回 `exit_code: 2` / `status: "unable"`，不影响既有工具。仅纯离线静态分析，不执行 Gradle/CMake/原生代码、无网络访问、宿主路径脱敏为 `<USER_HOME>`、凭据密钥脱敏为 `<REDACTED_SECRET>`、绝不修改输入文件。
+
+```sh
+python -I -B scripts/check_kmp_16kb.py /path/to/kmp-project --aab app-release.aab --fail-on=high
+```
 
 ## 原生 `.so` 冲突、安全 `pickFirsts`、STL 混用与缺失 `DT_NEEDED` 检查
 
